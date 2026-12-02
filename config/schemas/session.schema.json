@@ -1,0 +1,96 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/schemas/session.schema.json",
+  "title": "IT Recovery Environment Toolkit Session",
+  "description": "Session configuration passed from the IT Recovery Environment to One-Click IT Toolkit.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "contract_version",
+    "session_id",
+    "environment",
+    "paths",
+    "execution"
+  ],
+  "properties": {
+    "contract_version": {
+      "type": "string",
+      "const": "1.0.0"
+    },
+    "session_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$"
+    },
+    "environment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "platform",
+        "version"
+      ],
+      "properties": {
+        "platform": {
+          "type": "string",
+          "enum": [
+            "linux_live",
+            "windows_pe"
+          ]
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "paths": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "toolkit_root",
+        "configuration_root",
+        "session_root",
+        "report_root"
+      ],
+      "properties": {
+        "toolkit_root": {
+          "type": "string",
+          "minLength": 1
+        },
+        "configuration_root": {
+          "type": "string",
+          "minLength": 1
+        },
+        "session_root": {
+          "type": "string",
+          "minLength": 1
+        },
+        "report_root": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "execution": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "mode",
+        "allow_system_changes"
+      ],
+      "properties": {
+        "mode": {
+          "type": "string",
+          "enum": [
+            "diagnostic"
+          ]
+        },
+        "allow_system_changes": {
+          "type": "boolean",
+          "const": false
+        }
+      }
+    }
+  }
+}
