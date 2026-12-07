@@ -1,11 +1,9 @@
 import subprocess
-
 from dataclasses import dataclass
 
 
 @dataclass
 class CommandResult:
-
     success: bool
 
     stdout: str = ""
@@ -26,7 +24,6 @@ def run_command(
     """
 
     try:
-
         result = subprocess.run(
             command,
             capture_output=True,
@@ -48,7 +45,6 @@ def run_command(
         PermissionError,
         OSError,
     ) as error:
-
         return CommandResult(
             success=False,
             stderr=str(error),

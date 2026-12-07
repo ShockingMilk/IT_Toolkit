@@ -2,6 +2,7 @@ from dataclasses import dataclass
 
 from it_toolkit.enums import PowerShellEdition, PowerShellStatus
 
+
 @dataclass
 class PowerShellInfo:
     installed: bool

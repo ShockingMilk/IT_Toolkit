@@ -7,7 +7,6 @@ from it_toolkit.models.package_manifest import (
     PackageManifest,
 )
 
-
 VALID_PACKAGE = {
     "package_id": "example.tool",
     "name": "Example Tool",
@@ -21,7 +20,6 @@ VALID_PACKAGE = {
 
 
 class PackageManifestTests(unittest.TestCase):
-
     def test_valid_package_entry(self):
         package = PackageEntry.from_dict(VALID_PACKAGE)
 
@@ -81,11 +79,13 @@ class PackageManifestTests(unittest.TestCase):
             PackageManifest.from_dict(manifest)
 
     def test_empty_repository_is_valid(self):
-        manifest = PackageManifest.from_dict({
-            "manifest_version": 1,
-            "repository_name": "Test Repository",
-            "packages": [],
-        })
+        manifest = PackageManifest.from_dict(
+            {
+                "manifest_version": 1,
+                "repository_name": "Test Repository",
+                "packages": [],
+            }
+        )
 
         self.assertEqual(manifest.packages, ())
 

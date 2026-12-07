@@ -1,5 +1,4 @@
 import unittest
-
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
@@ -9,25 +8,20 @@ from it_toolkit.enums import (
     DiagnosticStatus,
     OperatingSystem,
 )
-
 from it_toolkit.models.capability import Capability
-from it_toolkit.modules.context import ModuleContext
-
 from it_toolkit.modules.builtin.hardware_overview import (
     HardwareOverviewModule,
 )
-
-from it_toolkit.modules.builtin.network.interface_diagnostics import (
-    InterfaceDiagnosticsModule,
-)
-
 from it_toolkit.modules.builtin.network.connectivity_diagnostics import (
     ConnectivityDiagnosticsModule,
 )
-
+from it_toolkit.modules.builtin.network.interface_diagnostics import (
+    InterfaceDiagnosticsModule,
+)
 from it_toolkit.modules.builtin.storage.filesystem_diagnostics import (
     FilesystemDiagnosticsModule,
 )
+from it_toolkit.modules.context import ModuleContext
 
 
 def make_context(config=None):
@@ -59,10 +53,7 @@ def make_context(config=None):
 
 
 class TestHardwareOverview(unittest.TestCase):
-
-    @patch(
-        "it_toolkit.modules.builtin.hardware_overview.collect_system_information"
-    )
+    @patch("it_toolkit.modules.builtin.hardware_overview.collect_system_information")
     def test_hardware_overview(self, collector):
         collector.return_value = {
             "platform": {"system": "Linux"},
@@ -71,9 +62,7 @@ class TestHardwareOverview(unittest.TestCase):
             "python": {"version": "3.11"},
         }
 
-        result = HardwareOverviewModule().run(
-            make_context()
-        )
+        result = HardwareOverviewModule().run(make_context())
 
         self.assertEqual(
             result.status,
@@ -87,7 +76,6 @@ class TestHardwareOverview(unittest.TestCase):
 
 
 class TestNetworkDiagnostics(unittest.TestCase):
-
     @patch(
         "it_toolkit.modules.builtin.network.interface_diagnostics.collect_network_information"
     )
@@ -106,9 +94,7 @@ class TestNetworkDiagnostics(unittest.TestCase):
             "warnings": [],
         }
 
-        result = InterfaceDiagnosticsModule().run(
-            make_context()
-        )
+        result = InterfaceDiagnosticsModule().run(make_context())
 
         self.assertEqual(
             result.status,
@@ -123,20 +109,20 @@ class TestNetworkDiagnostics(unittest.TestCase):
         collector.assert_called_once()
 
     def test_active_tests_skip_without_targets(self):
-        context = make_context({
-            "network": {
-                "active_tests": {
-                    "enabled": True,
-                    "dns_targets": [],
-                    "tcp_targets": [],
-                    "test_gateways": False,
+        context = make_context(
+            {
+                "network": {
+                    "active_tests": {
+                        "enabled": True,
+                        "dns_targets": [],
+                        "tcp_targets": [],
+                        "test_gateways": False,
+                    }
                 }
             }
-        })
-
-        result = ConnectivityDiagnosticsModule().run(
-            context
         )
+
+        result = ConnectivityDiagnosticsModule().run(context)
 
         self.assertEqual(
             result.status,
@@ -144,17 +130,17 @@ class TestNetworkDiagnostics(unittest.TestCase):
         )
 
     def test_active_tests_disabled(self):
-        context = make_context({
-            "network": {
-                "active_tests": {
-                    "enabled": False,
+        context = make_context(
+            {
+                "network": {
+                    "active_tests": {
+                        "enabled": False,
+                    }
                 }
             }
-        })
-
-        result = ConnectivityDiagnosticsModule().run(
-            context
         )
+
+        result = ConnectivityDiagnosticsModule().run(context)
 
         self.assertEqual(
             result.status,
@@ -163,7 +149,6 @@ class TestNetworkDiagnostics(unittest.TestCase):
 
 
 class TestStorageDiagnostics(unittest.TestCase):
-
     @patch(
         "it_toolkit.modules.builtin.storage.filesystem_diagnostics.collect_storage_information"
     )
@@ -183,9 +168,7 @@ class TestStorageDiagnostics(unittest.TestCase):
             "warnings": [],
         }
 
-        result = FilesystemDiagnosticsModule().run(
-            make_context()
-        )
+        result = FilesystemDiagnosticsModule().run(make_context())
 
         self.assertEqual(
             result.status,

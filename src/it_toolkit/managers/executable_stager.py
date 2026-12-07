@@ -2,14 +2,12 @@ import os
 import re
 import shutil
 import tempfile
-
 from datetime import datetime, timezone
 from pathlib import Path
 
 from it_toolkit.enums import DependencyType, InstallationStatus
 from it_toolkit.managers.dependency_manager import DependencyManager, RepositoryError
 from it_toolkit.models.installation import InstallationResult
-
 
 _SAFE_COMPONENT = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]*$")
 
@@ -74,9 +72,7 @@ class ExecutableStager:
             status=status,
             source_path=str(source_path or ""),
             destination_path=(
-                str(destination_path)
-                if destination_path is not None
-                else None
+                str(destination_path) if destination_path is not None else None
             ),
             sha256=package.sha256,
             started_at=started_at,
@@ -171,9 +167,7 @@ class ExecutableStager:
             issues = list(inspection.issues)
 
             if inspection.compatible is not True and not issues:
-                issues.append(
-                    "Package compatibility could not be confirmed."
-                )
+                issues.append("Package compatibility could not be confirmed.")
 
             return self._result(
                 package,
@@ -206,7 +200,9 @@ class ExecutableStager:
                 source_path=source_path,
             )
 
-        package_directory = (self.staging_root / safe_package_id / safe_version).resolve()
+        package_directory = (
+            self.staging_root / safe_package_id / safe_version
+        ).resolve()
 
         try:
             package_directory.relative_to(self.staging_root)

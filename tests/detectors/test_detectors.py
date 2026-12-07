@@ -1,10 +1,11 @@
 import unittest
 from unittest.mock import patch
 
-from it_toolkit.detectors.windows_detector import WindowsDetector
 from it_toolkit.detectors.linux_detector import LinuxDetector
 from it_toolkit.detectors.macos_detector import MacOSDetector
+from it_toolkit.detectors.windows_detector import WindowsDetector
 from it_toolkit.enums import Architecture, OperatingSystem
+
 
 class TestWindowsDetector(unittest.TestCase):
     @patch("it_toolkit.detectors.windows_detector.platform.machine")
@@ -31,6 +32,7 @@ class TestWindowsDetector(unittest.TestCase):
             Architecture.X86_64,
         )
 
+
 class TestLinuxDetector(unittest.TestCase):
     @patch("it_toolkit.detectors.linux_detector.platform.machine")
     @patch.object(LinuxDetector, "_read_os_release")
@@ -55,6 +57,7 @@ class TestLinuxDetector(unittest.TestCase):
             "debian",
         )
 
+
 class TestMacOSDetector(unittest.TestCase):
     @patch("it_toolkit.detectors.macos_detector.platform.mac_ver")
     @patch("it_toolkit.detectors.macos_detector.platform.machine")
@@ -78,6 +81,7 @@ class TestMacOSDetector(unittest.TestCase):
             result.architecture,
             Architecture.ARM64,
         )
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -1,11 +1,16 @@
 import tarfile
 import zipfile
-
 from pathlib import Path
 
 from it_toolkit.enums import RuntimeArchiveFormat
-from it_toolkit.managers.runtime_catalog_manager import RuntimeCatalogManager, RuntimeRepositoryError
-from it_toolkit.models.runtime_inspection import RuntimeInspection, RuntimeVerificationReport
+from it_toolkit.managers.runtime_catalog_manager import (
+    RuntimeCatalogManager,
+    RuntimeRepositoryError,
+)
+from it_toolkit.models.runtime_inspection import (
+    RuntimeInspection,
+    RuntimeVerificationReport,
+)
 from it_toolkit.utils.checksum import calculate_sha256
 
 
@@ -103,25 +108,17 @@ class RuntimeVerifier:
 
         if operating_system is None:
             compatible = False
-            issues.append(
-                "Unable to determine the host operating system."
-            )
+            issues.append("Unable to determine the host operating system.")
         elif operating_system not in entry.operating_systems:
             compatible = False
-            issues.append(
-                f"Unsupported operating system: {operating_system}"
-            )
+            issues.append(f"Unsupported operating system: {operating_system}")
 
         if architecture is None:
             compatible = False
-            issues.append(
-                "Unable to determine the host architecture."
-            )
+            issues.append("Unable to determine the host architecture.")
         elif architecture not in entry.architectures:
             compatible = False
-            issues.append(
-                f"Unsupported architecture: {architecture}"
-            )
+            issues.append(f"Unsupported architecture: {architecture}")
 
         return compatible, issues
 
@@ -169,28 +166,20 @@ class RuntimeVerifier:
             checksum_valid = calculate_sha256(archive_path) == entry.sha256
         except OSError as error:
             checksum_valid = False
-            issues.append(
-                f"Unable to calculate archive checksum: {error}"
-            )
+            issues.append(f"Unable to calculate archive checksum: {error}")
 
         if not checksum_valid and not issues:
-            issues.append(
-                "Runtime archive SHA-256 does not match the manifest."
-            )
+            issues.append("Runtime archive SHA-256 does not match the manifest.")
 
         compatible, compatibility_issues = self._check_compatibility(entry, profile)
         issues.extend(compatibility_issues)
 
-        actual_format = self._detect_archive_format(
-            archive_path
-        )
+        actual_format = self._detect_archive_format(archive_path)
 
         format_valid = actual_format == entry.archive_format
 
         if actual_format is None:
-            issues.append(
-                "Archive is invalid or uses an unsupported format."
-            )
+            issues.append("Archive is invalid or uses an unsupported format.")
         elif not format_valid:
             issues.append(
                 "Archive format mismatch: "

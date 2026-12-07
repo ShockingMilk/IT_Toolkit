@@ -1,14 +1,13 @@
 import unittest
-
 from unittest.mock import patch
 
-from it_toolkit.enums import CapabilityType, OperatingSystem
+from it_toolkit.enums import Architecture, CapabilityType, OperatingSystem
 from it_toolkit.menus.main_menu import MainMenu
 from it_toolkit.models.capability import Capability
-from it_toolkit.models.system_profile import SystemProfile
 from it_toolkit.models.operating_system import OperatingSystemInfo
 from it_toolkit.models.python_info import PythonInfo
-from it_toolkit.enums import Architecture
+from it_toolkit.models.system_profile import SystemProfile
+
 
 class TestMainMenu(unittest.TestCase):
     def setUp(self):
@@ -80,10 +79,10 @@ class TestMainMenu(unittest.TestCase):
             "it_toolkit.menus.main_menu.windows.get_menu_items",
             return_value=[],
         ) as mock_windows:
-
             self.menu.build(self.profile)
 
             mock_windows.assert_called_once()
+
 
 if __name__ == "__main__":
     unittest.main()

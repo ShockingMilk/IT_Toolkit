@@ -24,10 +24,7 @@ class RuntimeInspection:
         if self.compatible is False:
             return False
 
-        if self.format_valid is not True:
-            return False
-
-        return True
+        return self.format_valid is True
 
     def to_dict(self) -> dict:
         return {
@@ -69,8 +66,5 @@ class RuntimeVerificationReport:
             "valid": self.valid,
             "runtime_count": self.runtime_count,
             "valid_runtime_count": self.valid_runtime_count,
-            "runtimes": [
-                runtime.to_dict()
-                for runtime in self.runtimes
-            ],
+            "runtimes": [runtime.to_dict() for runtime in self.runtimes],
         }

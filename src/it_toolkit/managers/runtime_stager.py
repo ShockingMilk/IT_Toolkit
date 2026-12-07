@@ -6,12 +6,14 @@ import stat
 import tarfile
 import tempfile
 import zipfile
-
 from datetime import datetime, timezone
-from pathlib import Path, PurePosixPath
+from pathlib import Path
 
 from it_toolkit.enums import RuntimeOperationStatus
-from it_toolkit.managers.runtime_catalog_manager import RuntimeCatalogManager, RuntimeRepositoryError
+from it_toolkit.managers.runtime_catalog_manager import (
+    RuntimeCatalogManager,
+    RuntimeRepositoryError,
+)
 from it_toolkit.managers.runtime_verifier import RuntimeVerifier
 from it_toolkit.models.runtime_operation import RuntimeOperationResult
 from it_toolkit.utils.checksum import calculate_sha256
@@ -74,10 +76,12 @@ class RuntimeStager:
         if "\\" in name or name.startswith("/"):
             raise RuntimeStagingError(f"Archive contains an unsafe path: {name!r}")
 
-        normalized = name[:-1] if name.endswith("/") else name
+        normalized = name.removesuffix("/")
 
         if re.match(r"^[A-Za-z]:", normalized):
-            raise RuntimeStagingError(f"Archive contains a drive-qualified path: {name!r}")
+            raise RuntimeStagingError(
+                f"Archive contains a drive-qualified path: {name!r}"
+            )
 
         parts = normalized.split("/")
 
@@ -104,7 +108,9 @@ class RuntimeStager:
         try:
             resolved_parent.relative_to(root)
         except ValueError as error:
-            raise RuntimeStagingError("Runtime staging directory escapes the staging root.") from error
+            raise RuntimeStagingError(
+                "Runtime staging directory escapes the staging root."
+            ) from error
 
         destination = resolved_parent / version
         return resolved_parent, destination
@@ -118,7 +124,9 @@ class RuntimeStager:
         key = relative_path.as_posix().casefold()
 
         if key in seen:
-            raise RuntimeStagingError(f"Archive contains a duplicate path: {relative_path}")
+            raise RuntimeStagingError(
+                f"Archive contains a duplicate path: {relative_path}"
+            )
 
         # Prevent a file from being used as a parent directory.
         for parent in relative_path.parents:
@@ -126,13 +134,17 @@ class RuntimeStager:
                 continue
             parent_key = parent.as_posix().casefold()
             if seen.get(parent_key) == "file":
-                raise RuntimeStagingError(f"Archive path conflicts with an existing file: {relative_path}")
+                raise RuntimeStagingError(
+                    f"Archive path conflicts with an existing file: {relative_path}"
+                )
 
         # Prevent replacing a directory that already has children with a file.
         if not is_directory:
             prefix = key + "/"
             if any(existing.startswith(prefix) for existing in seen):
-                raise RuntimeStagingError(f"Archive file conflicts with an existing directory: {relative_path}")
+                raise RuntimeStagingError(
+                    f"Archive file conflicts with an existing directory: {relative_path}"
+                )
 
         seen[key] = "directory" if is_directory else "file"
 
@@ -144,10 +156,14 @@ class RuntimeStager:
         member_count: int,
     ) -> Path:
         if member_count > self.max_files:
-            raise RuntimeStagingError(f"Archive exceeds the {self.max_files}-member limit.")
+            raise RuntimeStagingError(
+                f"Archive exceeds the {self.max_files}-member limit."
+            )
 
         if name.endswith("/") and not is_directory:
-            raise RuntimeStagingError(f"Archive file has a directory-style path: {name!r}")
+            raise RuntimeStagingError(
+                f"Archive file has a directory-style path: {name!r}"
+            )
 
         relative_path = self._safe_member_path(name)
 
@@ -162,7 +178,9 @@ class RuntimeStager:
         total_written: int,
     ) -> int:
         if expected_size < 0 or expected_size > self.max_file_size:
-            raise RuntimeStagingError(f"Archive member exceeds the per-file size limit: {target}")
+            raise RuntimeStagingError(
+                f"Archive member exceeds the per-file size limit: {target}"
+            )
 
         target.parent.mkdir(parents=True, exist_ok=True)
 
@@ -178,13 +196,19 @@ class RuntimeStager:
                     written += len(chunk)
 
                     if written > expected_size:
-                        raise RuntimeStagingError(f"Archive member expanded beyond its declared size: {target}")
+                        raise RuntimeStagingError(
+                            f"Archive member expanded beyond its declared size: {target}"
+                        )
 
                     if written > self.max_file_size:
-                        raise RuntimeStagingError(f"Archive member exceeds the per-file size limit: {target}")
+                        raise RuntimeStagingError(
+                            f"Archive member exceeds the per-file size limit: {target}"
+                        )
 
                     if total_written + written > self.max_total_size:
-                        raise RuntimeStagingError("Archive exceeds the total extracted size limit.")
+                        raise RuntimeStagingError(
+                            "Archive exceeds the total extracted size limit."
+                        )
 
                     output.write(chunk)
 
@@ -212,13 +236,17 @@ class RuntimeStager:
             infos = source.infolist()
 
             if len(infos) > self.max_files:
-                raise RuntimeStagingError(f"Archive exceeds the {self.max_files}-member limit.")
+                raise RuntimeStagingError(
+                    f"Archive exceeds the {self.max_files}-member limit."
+                )
 
             prepared = []
 
             for info in infos:
                 if info.flag_bits & 0x1:
-                    raise RuntimeStagingError("Encrypted ZIP members are not supported.")
+                    raise RuntimeStagingError(
+                        "Encrypted ZIP members are not supported."
+                    )
 
                 is_directory = info.is_dir()
                 relative = self._prepare_member(
@@ -232,21 +260,31 @@ class RuntimeStager:
                 file_type = stat.S_IFMT(mode)
 
                 if file_type == stat.S_IFLNK:
-                    raise RuntimeStagingError(f"ZIP symbolic links are not allowed: {info.filename}")
+                    raise RuntimeStagingError(
+                        f"ZIP symbolic links are not allowed: {info.filename}"
+                    )
 
                 if file_type not in (0, stat.S_IFREG, stat.S_IFDIR):
-                    raise RuntimeStagingError(f"ZIP special files are not allowed: {info.filename}")
+                    raise RuntimeStagingError(
+                        f"ZIP special files are not allowed: {info.filename}"
+                    )
 
                 if is_directory and info.file_size != 0:
-                    raise RuntimeStagingError(f"ZIP directory has unexpected content: {info.filename}")
+                    raise RuntimeStagingError(
+                        f"ZIP directory has unexpected content: {info.filename}"
+                    )
 
                 if not is_directory:
                     if info.file_size > self.max_file_size:
-                        raise RuntimeStagingError(f"ZIP member exceeds the per-file size limit: {info.filename}")
+                        raise RuntimeStagingError(
+                            f"ZIP member exceeds the per-file size limit: {info.filename}"
+                        )
 
                     total_declared += info.file_size
                     if total_declared > self.max_total_size:
-                        raise RuntimeStagingError("ZIP archive exceeds the total extracted size limit.")
+                        raise RuntimeStagingError(
+                            "ZIP archive exceeds the total extracted size limit."
+                        )
 
                 prepared.append((info, relative, is_directory, mode))
 
@@ -278,7 +316,9 @@ class RuntimeStager:
             members = source.getmembers()
 
             if len(members) > self.max_files:
-                raise RuntimeStagingError(f"Archive exceeds the {self.max_files}-member limit.")
+                raise RuntimeStagingError(
+                    f"Archive exceeds the {self.max_files}-member limit."
+                )
 
             prepared = []
 
@@ -286,10 +326,14 @@ class RuntimeStager:
                 is_directory = member.isdir()
 
                 if not (is_directory or member.isreg()):
-                    raise RuntimeStagingError(f"TAR links and special files are not allowed: {member.name}")
+                    raise RuntimeStagingError(
+                        f"TAR links and special files are not allowed: {member.name}"
+                    )
 
                 if getattr(member, "sparse", None):
-                    raise RuntimeStagingError(f"Sparse TAR files are not supported: {member.name}")
+                    raise RuntimeStagingError(
+                        f"Sparse TAR files are not supported: {member.name}"
+                    )
 
                 relative = self._prepare_member(
                     member.name,
@@ -300,11 +344,15 @@ class RuntimeStager:
 
                 if not is_directory:
                     if member.size > self.max_file_size:
-                        raise RuntimeStagingError(f"TAR member exceeds the per-file size limit: {member.name}")
+                        raise RuntimeStagingError(
+                            f"TAR member exceeds the per-file size limit: {member.name}"
+                        )
 
                     total_declared += member.size
                     if total_declared > self.max_total_size:
-                        raise RuntimeStagingError("TAR archive exceeds the total extracted size limit.")
+                        raise RuntimeStagingError(
+                            "TAR archive exceeds the total extracted size limit."
+                        )
 
                 prepared.append((member, relative, is_directory))
 
@@ -317,7 +365,9 @@ class RuntimeStager:
 
                 stream = source.extractfile(member)
                 if stream is None:
-                    raise RuntimeStagingError(f"Unable to read TAR member: {member.name}")
+                    raise RuntimeStagingError(
+                        f"Unable to read TAR member: {member.name}"
+                    )
 
                 with stream:
                     total_written = self._write_stream(
@@ -344,22 +394,30 @@ class RuntimeStager:
         elif format_value in ("tar", "tar.gz", "tar.xz", "tar.bz2"):
             self._extract_tar(archive, destination)
         else:
-            raise RuntimeStagingError(f"Unsupported runtime archive format: {format_value}")
+            raise RuntimeStagingError(
+                f"Unsupported runtime archive format: {format_value}"
+            )
 
     @staticmethod
     def _validate_executable_path(value: str) -> Path:
         if not isinstance(value, str) or not value or "\x00" in value:
-            raise RuntimeStagingError("Runtime manifest has an invalid executable path.")
+            raise RuntimeStagingError(
+                "Runtime manifest has an invalid executable path."
+            )
 
         if "\\" in value or value.startswith("/"):
             raise RuntimeStagingError("Runtime executable path must be relative.")
 
         parts = value.split("/")
         if any(part in ("", ".", "..") for part in parts):
-            raise RuntimeStagingError("Runtime executable path contains unsafe components.")
+            raise RuntimeStagingError(
+                "Runtime executable path contains unsafe components."
+            )
 
         if re.match(r"^[A-Za-z]:", value):
-            raise RuntimeStagingError("Runtime executable path cannot be drive-qualified.")
+            raise RuntimeStagingError(
+                "Runtime executable path cannot be drive-qualified."
+            )
 
         return Path(*parts)
 
@@ -411,13 +469,17 @@ class RuntimeStager:
 
             if not inspection.valid:
                 result.issues.extend(inspection.issues)
-                raise RuntimeStagingError("Runtime verification failed; staging was not attempted.")
+                raise RuntimeStagingError(
+                    "Runtime verification failed; staging was not attempted."
+                )
 
             parent, destination = self._destination(runtime_id, version)
             result.destination_path = str(destination)
 
             if destination.exists() or destination.is_symlink():
-                raise RuntimeStagingError("A staged runtime already exists at the destination.")
+                raise RuntimeStagingError(
+                    "A staged runtime already exists at the destination."
+                )
 
             lock_path = parent / f".{version}.staging.lock"
 
@@ -428,13 +490,17 @@ class RuntimeStager:
                     0o600,
                 )
             except FileExistsError as error:
-                raise RuntimeStagingError("Another staging operation may already be in progress.") from error
+                raise RuntimeStagingError(
+                    "Another staging operation may already be in progress."
+                ) from error
 
             os.close(lock_fd)
 
             # Check again after acquiring the operation lock.
             if destination.exists() or destination.is_symlink():
-                raise RuntimeStagingError("A staged runtime already exists at the destination.")
+                raise RuntimeStagingError(
+                    "A staged runtime already exists at the destination."
+                )
 
             temporary_path = Path(
                 tempfile.mkdtemp(
@@ -453,19 +519,21 @@ class RuntimeStager:
             executable = temporary_path / executable_relative
 
             if executable.is_symlink() or not executable.is_file():
-                raise RuntimeStagingError("The manifest-declared runtime executable was not found as a regular file after extraction.")
+                raise RuntimeStagingError(
+                    "The manifest-declared runtime executable was not found as a regular file after extraction."
+                )
 
             # The manifest identifies this file as the runtime executable.
             # Add execute permission on POSIX without changing other files.
             if os.name != "nt":
-                executable.chmod(
-                    executable.stat().st_mode | stat.S_IXUSR
-                )
+                executable.chmod(executable.stat().st_mode | stat.S_IXUSR)
 
             metadata_path = temporary_path / self.METADATA_FILENAME
 
             if metadata_path.exists() or metadata_path.is_symlink():
-                raise RuntimeStagingError("Archive contains a reserved runtime metadata filename.")
+                raise RuntimeStagingError(
+                    "Archive contains a reserved runtime metadata filename."
+                )
 
             metadata = {
                 "metadata_version": 1,
@@ -485,7 +553,9 @@ class RuntimeStager:
 
             # Publish only after extraction and validation have completed.
             if destination.exists() or destination.is_symlink():
-                raise RuntimeStagingError("Destination appeared during staging; refusing to replace it.")
+                raise RuntimeStagingError(
+                    "Destination appeared during staging; refusing to replace it."
+                )
 
             os.rename(temporary_path, destination)
             temporary_path = None

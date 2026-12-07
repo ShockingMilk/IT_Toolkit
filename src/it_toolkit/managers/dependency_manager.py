@@ -28,10 +28,7 @@ def _parse_version(value: str) -> tuple[int, int, int]:
     if not match:
         raise ValueError(f"Invalid version value: {value!r}")
 
-    parts = [
-        int(part) if part is not None else 0
-        for part in match.groups()
-    ]
+    parts = [int(part) if part is not None else 0 for part in match.groups()]
 
     return tuple(parts)
 
@@ -47,9 +44,7 @@ class DependencyManager:
 
     def __init__(self, repository_path: Path):
         self.repository_path = Path(repository_path).resolve()
-        self.manifest_path = (
-            self.repository_path / self.MANIFEST_FILENAME
-        )
+        self.manifest_path = self.repository_path / self.MANIFEST_FILENAME
 
     def load_manifest(self) -> PackageManifest:
         if not self.repository_path.is_dir():
@@ -84,9 +79,7 @@ class DependencyManager:
         the repository directory.
         """
 
-        candidate = (
-            self.repository_path / Path(package.file)
-        ).resolve()
+        candidate = (self.repository_path / Path(package.file)).resolve()
 
         try:
             candidate.relative_to(self.repository_path)
@@ -104,23 +97,15 @@ class DependencyManager:
     ) -> tuple[bool, list[str]]:
         issues = []
 
-        operating_system = (
-            profile.operating_system.family.value.lower()
-        )
+        operating_system = profile.operating_system.family.value.lower()
 
-        architecture = (
-            profile.operating_system.architecture.value.lower()
-        )
+        architecture = profile.operating_system.architecture.value.lower()
 
         if operating_system not in package.operating_systems:
-            issues.append(
-                f"Unsupported operating system: {operating_system}"
-            )
+            issues.append(f"Unsupported operating system: {operating_system}")
 
         if architecture not in package.architectures:
-            issues.append(
-                f"Unsupported architecture: {architecture}"
-            )
+            issues.append(f"Unsupported architecture: {architecture}")
 
         if package.dependency_type == DependencyType.PYTHON_MODULE:
             python_version = profile.python.version
@@ -135,9 +120,7 @@ class DependencyManager:
                     current = _parse_version(python_version)
 
                     if package.python_min_version:
-                        minimum = _parse_version(
-                            package.python_min_version
-                        )
+                        minimum = _parse_version(package.python_min_version)
 
                         if current < minimum:
                             issues.append(
@@ -145,14 +128,10 @@ class DependencyManager:
                             )
 
                     if package.python_max_version:
-                        maximum = _parse_version(
-                            package.python_max_version
-                        )
+                        maximum = _parse_version(package.python_max_version)
 
                         if current > maximum:
-                            issues.append(
-                                "Python version exceeds the package maximum."
-                            )
+                            issues.append("Python version exceeds the package maximum.")
 
                 except ValueError as error:
                     issues.append(str(error))
@@ -195,9 +174,7 @@ class DependencyManager:
             )
 
             if not inspection.file_exists:
-                inspection.issues.append(
-                    "Package file is missing."
-                )
+                inspection.issues.append("Package file is missing.")
             else:
                 try:
                     inspection.checksum_valid = verify_sha256(
@@ -206,15 +183,11 @@ class DependencyManager:
                     )
 
                     if not inspection.checksum_valid:
-                        inspection.issues.append(
-                            "SHA-256 checksum mismatch."
-                        )
+                        inspection.issues.append("SHA-256 checksum mismatch.")
 
                 except OSError as error:
                     inspection.checksum_valid = False
-                    inspection.issues.append(
-                        f"Unable to read package file: {error}"
-                    )
+                    inspection.issues.append(f"Unable to read package file: {error}")
 
             if profile is not None:
                 inspection.compatible, compatibility_issues = (

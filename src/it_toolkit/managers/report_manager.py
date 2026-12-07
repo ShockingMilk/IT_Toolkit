@@ -7,7 +7,6 @@ from it_toolkit.utils.file_manager import write_json
 
 
 class ReportManager:
-
     def __init__(self, report_directory: Path):
         self.report_directory = Path(report_directory)
 
@@ -20,9 +19,7 @@ class ReportManager:
             or len(report_name.parts) != 1
             or report_name.name in ("", ".", "..")
         ):
-            raise ValueError(
-                "Report filename must be a simple filename."
-            )
+            raise ValueError("Report filename must be a simple filename.")
 
         return report_name
 
@@ -48,23 +45,16 @@ class ReportManager:
         result: DiagnosticResult,
     ) -> Path:
 
-        timestamp = datetime.now().strftime(
-            "%Y%m%d_%H%M%S_%f"
-        )
+        timestamp = datetime.now().strftime("%Y%m%d_%H%M%S_%f")
 
         safe_module_id = "".join(
-            character if character.isalnum() or character in "-_"
-            else "_"
+            character if character.isalnum() or character in "-_" else "_"
             for character in result.module_id
         )
 
-        filename = (
-            f"{safe_module_id}_{timestamp}.json"
-        )
+        filename = f"{safe_module_id}_{timestamp}.json"
 
-        diagnostic_directory = (
-            self.report_directory / "diagnostics"
-        )
+        diagnostic_directory = self.report_directory / "diagnostics"
 
         report_path = diagnostic_directory / filename
 

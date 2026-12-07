@@ -1,7 +1,6 @@
 import json
 import tempfile
 import unittest
-
 from pathlib import Path
 
 from it_toolkit.enums import DependencyType, InstallationStatus
@@ -13,17 +12,12 @@ from it_toolkit.models.installation import InstallationResult
 
 
 class InstallationRecordManagerTests(unittest.TestCase):
-
     def setUp(self):
         self.temp_dir = tempfile.TemporaryDirectory()
         self.root = Path(self.temp_dir.name)
-        self.history_path = (
-            self.root / "reports" / "installations.jsonl"
-        )
+        self.history_path = self.root / "reports" / "installations.jsonl"
 
-        self.manager = InstallationRecordManager(
-            self.history_path
-        )
+        self.manager = InstallationRecordManager(self.history_path)
 
     def tearDown(self):
         self.temp_dir.cleanup()
@@ -87,17 +81,13 @@ class InstallationRecordManagerTests(unittest.TestCase):
         self.manager.record(self.make_result("first.package"))
         self.manager.record(self.make_result("second.package"))
 
-        records = self.manager.get_records(
-            package_id="second.package"
-        )
+        records = self.manager.get_records(package_id="second.package")
 
         self.assertEqual(len(records), 1)
         self.assertEqual(records[0].package_id, "second.package")
 
     def test_records_can_be_filtered_by_status(self):
-        self.manager.record(
-            self.make_result(status=InstallationStatus.INSTALLED)
-        )
+        self.manager.record(self.make_result(status=InstallationStatus.INSTALLED))
         self.manager.record(
             self.make_result(
                 "failed.package",
@@ -105,9 +95,7 @@ class InstallationRecordManagerTests(unittest.TestCase):
             )
         )
 
-        records = self.manager.get_records(
-            status=InstallationStatus.FAILED
-        )
+        records = self.manager.get_records(status=InstallationStatus.FAILED)
 
         self.assertEqual(len(records), 1)
         self.assertEqual(
@@ -143,9 +131,7 @@ class InstallationRecordManagerTests(unittest.TestCase):
         self.manager.record(self.make_result("first.package"))
         self.manager.record(self.make_result("second.package"))
 
-        lines = self.history_path.read_text(
-            encoding="utf-8"
-        ).splitlines()
+        lines = self.history_path.read_text(encoding="utf-8").splitlines()
 
         self.assertEqual(len(lines), 2)
 

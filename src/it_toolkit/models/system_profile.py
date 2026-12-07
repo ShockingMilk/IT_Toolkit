@@ -2,7 +2,6 @@ from dataclasses import dataclass, field
 from datetime import datetime, timezone
 
 from it_toolkit.enums import Runtime, ToolkitMode
-
 from it_toolkit.models.capability import Capability
 from it_toolkit.models.operating_system import OperatingSystemInfo
 from it_toolkit.models.powershell_info import PowerShellInfo
@@ -11,47 +10,35 @@ from it_toolkit.models.python_info import PythonInfo
 
 @dataclass
 class SystemProfile:
-
     operating_system: OperatingSystemInfo
 
     python: PythonInfo
 
-    powershell: list[PowerShellInfo] = field(
-        default_factory=list
-    )
+    powershell: list[PowerShellInfo] = field(default_factory=list)
 
     shell: Runtime = Runtime.UNKNOWN
 
     toolkit_mode: ToolkitMode = ToolkitMode.UNKNOWN
 
-    capabilities: list[Capability] = field(
-        default_factory=list
-    )
+    capabilities: list[Capability] = field(default_factory=list)
 
     hostname: str = ""
 
     username: str = ""
 
     timestamp: str = field(
-        default_factory=lambda: datetime.now(
-            timezone.utc
-        ).isoformat()
+        default_factory=lambda: datetime.now(timezone.utc).isoformat()
     )
 
     def to_dict(self) -> dict:
 
         return {
-            "toolkit": {
-                "mode": self.toolkit_mode.value
-            },
-
+            "toolkit": {"mode": self.toolkit_mode.value},
             "timestamp": self.timestamp,
-
             "system": {
                 "hostname": self.hostname,
                 "username": self.username,
             },
-
             "operating_system": {
                 "family": self.operating_system.family.value,
                 "name": self.operating_system.name,
@@ -61,9 +48,7 @@ class SystemProfile:
                 "build": self.operating_system.build,
                 "kernel": self.operating_system.kernel,
             },
-
             "shell": self.shell.value,
-
             "python": {
                 "installed": self.python.installed,
                 "version": self.python.version,
@@ -71,7 +56,6 @@ class SystemProfile:
                 "implementation": self.python.implementation,
                 "meets_requirement": self.python.meets_requirement,
             },
-
             "powershell": [
                 {
                     "installed": item.installed,
@@ -83,7 +67,6 @@ class SystemProfile:
                 }
                 for item in self.powershell
             ],
-
             "capabilities": [
                 {
                     "name": item.name.value,

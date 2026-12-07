@@ -98,7 +98,7 @@ class RuntimeOperationRecord:
     @classmethod
     def from_dict(cls, data: dict) -> "RuntimeOperationRecord":
         if not isinstance(data, dict):
-            raise ValueError("Runtime operation record must be an object.")
+            raise TypeError("Runtime operation record must be an object.")
 
         required = (
             "record_id",
@@ -119,7 +119,9 @@ class RuntimeOperationRecord:
 
         missing = [key for key in required if key not in data]
         if missing:
-            raise ValueError("Runtime operation record is missing fields: " + ", ".join(missing))
+            raise ValueError(
+                "Runtime operation record is missing fields: " + ", ".join(missing)
+            )
 
         string_fields = (
             "record_id",
@@ -137,14 +139,18 @@ class RuntimeOperationRecord:
 
         for key in string_fields:
             if not isinstance(data[key], str):
-                raise ValueError(f"Runtime operation field {key!r} must be a string.")
+                raise TypeError(f"Runtime operation field {key!r} must be a string.")
 
         destination = data["destination_path"]
         if destination is not None and not isinstance(destination, str):
-            raise ValueError("Runtime operation destination_path must be a string or null.")
+            raise ValueError(
+                "Runtime operation destination_path must be a string or null."
+            )
 
         issues = data["issues"]
-        if not isinstance(issues, list) or not all(isinstance(item, str) for item in issues):
+        if not isinstance(issues, list) or not all(
+            isinstance(item, str) for item in issues
+        ):
             raise ValueError("Runtime operation issues must be a list of strings.")
 
         return cls(

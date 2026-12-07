@@ -4,18 +4,16 @@ from it_toolkit.enums import (
     ModuleSafety,
     OperatingSystem,
 )
-
 from it_toolkit.modules.base import DiagnosticModule
-from it_toolkit.modules.context import ModuleContext
-from it_toolkit.modules.definition import ModuleDefinition
-from it_toolkit.modules.results import DiagnosticResult
 from it_toolkit.modules.collectors.storage import (
     collect_storage_information,
 )
+from it_toolkit.modules.context import ModuleContext
+from it_toolkit.modules.definition import ModuleDefinition
+from it_toolkit.modules.results import DiagnosticResult
 
 
 class FilesystemDiagnosticsModule(DiagnosticModule):
-
     _definition = ModuleDefinition(
         module_id="storage.filesystems",
         name="Filesystem Inspection",
@@ -26,9 +24,7 @@ class FilesystemDiagnosticsModule(DiagnosticModule):
             OperatingSystem.LINUX,
             OperatingSystem.MACOS,
         ),
-        required_capabilities=(
-            CapabilityType.STORAGE,
-        ),
+        required_capabilities=(CapabilityType.STORAGE,),
         safety=ModuleSafety.READ_ONLY,
     )
 
@@ -37,16 +33,12 @@ class FilesystemDiagnosticsModule(DiagnosticModule):
         return self._definition
 
     def run(self, context: ModuleContext) -> DiagnosticResult:
-        data = collect_storage_information(
-            context.profile.operating_system.family
-        )
+        data = collect_storage_information(context.profile.operating_system.family)
 
         warnings = list(data.get("warnings", []))
 
         if not data.get("filesystems"):
-            warnings.append(
-                "No filesystem capacity information was collected."
-            )
+            warnings.append("No filesystem capacity information was collected.")
 
         unavailable = [
             item["mountpoint"]
@@ -62,11 +54,7 @@ class FilesystemDiagnosticsModule(DiagnosticModule):
         return DiagnosticResult(
             module_id=self.definition.module_id,
             module_name=self.definition.name,
-            status=(
-                DiagnosticStatus.PARTIAL
-                if warnings
-                else DiagnosticStatus.SUCCESS
-            ),
+            status=(DiagnosticStatus.PARTIAL if warnings else DiagnosticStatus.SUCCESS),
             summary="Filesystem inspection completed.",
             data=data,
             warnings=warnings,

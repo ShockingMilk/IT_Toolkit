@@ -1,5 +1,4 @@
 import json
-
 from pathlib import Path
 
 from it_toolkit.models.runtime_manifest import RuntimeManifest, RuntimeManifestError
@@ -18,10 +17,14 @@ class RuntimeCatalogManager:
 
     def load_manifest(self) -> RuntimeManifest:
         if not self.repository_path.is_dir():
-            raise RuntimeRepositoryError(f"Runtime repository directory does not exist: {self.repository_path}")
+            raise RuntimeRepositoryError(
+                f"Runtime repository directory does not exist: {self.repository_path}"
+            )
 
         if not self.manifest_path.is_file():
-            raise RuntimeRepositoryError(f"Runtime manifest not found: {self.manifest_path}")
+            raise RuntimeRepositoryError(
+                f"Runtime manifest not found: {self.manifest_path}"
+            )
 
         try:
             with self.manifest_path.open("r", encoding="utf-8") as manifest_file:
@@ -34,7 +37,9 @@ class RuntimeCatalogManager:
             json.JSONDecodeError,
             RuntimeManifestError,
         ) as error:
-            raise RuntimeRepositoryError(f"Unable to load runtime manifest: {error}") from error
+            raise RuntimeRepositoryError(
+                f"Unable to load runtime manifest: {error}"
+            ) from error
 
     def list_runtimes(self):
         """Return all runtime entries in the local manifest."""
@@ -61,6 +66,8 @@ class RuntimeCatalogManager:
         try:
             candidate.relative_to(self.repository_path)
         except ValueError as error:
-            raise RuntimeRepositoryError(f"Runtime archive escapes repository: {entry.archive}") from error
+            raise RuntimeRepositoryError(
+                f"Runtime archive escapes repository: {entry.archive}"
+            ) from error
 
         return candidate

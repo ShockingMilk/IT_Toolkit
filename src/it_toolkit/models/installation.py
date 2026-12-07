@@ -103,7 +103,7 @@ class InstallationRecord:
         """Reconstruct an audit record from saved JSON data."""
 
         if not isinstance(data, dict):
-            raise ValueError("Installation record must be an object.")
+            raise TypeError("Installation record must be an object.")
 
         required = (
             "record_id",
@@ -126,11 +126,12 @@ class InstallationRecord:
 
         if missing:
             raise ValueError(
-                "Installation record is missing fields: "
-                + ", ".join(missing)
+                "Installation record is missing fields: " + ", ".join(missing)
             )
 
-        if not isinstance(data["issues"], list) or not all(isinstance(item, str) for item in data["issues"]):
+        if not isinstance(data["issues"], list) or not all(
+            isinstance(item, str) for item in data["issues"]
+        ):
             raise ValueError("Installation record issues must be a list of strings.")
 
         string_fields = (
@@ -148,12 +149,14 @@ class InstallationRecord:
 
         for key in string_fields:
             if not isinstance(data[key], str):
-                raise ValueError(f"Installation record field {key!r} must be a string.")
+                raise TypeError(f"Installation record field {key!r} must be a string.")
 
         destination = data["destination_path"]
 
         if destination is not None and not isinstance(destination, str):
-            raise ValueError("Installation record destination_path must be a string or null.")
+            raise ValueError(
+                "Installation record destination_path must be a string or null."
+            )
 
         return cls(
             record_id=data["record_id"],

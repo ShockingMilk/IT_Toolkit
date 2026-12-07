@@ -1,18 +1,22 @@
 import json
 import tempfile
 import unittest
-
 from pathlib import Path
 
 from it_toolkit.enums import RuntimeOperationStatus
-from it_toolkit.managers.runtime_record_manager import RuntimeAuditLogError, RuntimeRecordManager
+from it_toolkit.managers.runtime_record_manager import (
+    RuntimeAuditLogError,
+    RuntimeRecordManager,
+)
 from it_toolkit.models.runtime_operation import RuntimeOperationResult
 
 
 class RuntimeRecordManagerTests(unittest.TestCase):
     def setUp(self):
         self.temporary_directory = tempfile.TemporaryDirectory()
-        self.history_path = Path(self.temporary_directory.name) / "runtime-history.jsonl"
+        self.history_path = (
+            Path(self.temporary_directory.name) / "runtime-history.jsonl"
+        )
         self.manager = RuntimeRecordManager(self.history_path)
 
     def tearDown(self):
@@ -55,7 +59,9 @@ class RuntimeRecordManagerTests(unittest.TestCase):
 
         self.assertEqual(len(self.manager.get_records(runtime_id="python-test")), 1)
         self.assertEqual(len(self.manager.get_records(operation="select")), 1)
-        self.assertEqual(len(self.manager.get_records(status=RuntimeOperationStatus.SELECTED)), 1)
+        self.assertEqual(
+            len(self.manager.get_records(status=RuntimeOperationStatus.SELECTED)), 1
+        )
 
     def test_invalid_audit_line_raises_error(self):
         self.history_path.parent.mkdir(parents=True, exist_ok=True)

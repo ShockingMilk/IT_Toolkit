@@ -1,4 +1,3 @@
-
 """Active network connectivity diagnostics.
 
 These tests generate network traffic but do not modify system configuration.
@@ -9,11 +8,15 @@ from __future__ import annotations
 
 import socket
 import time
-
 from collections.abc import Mapping
 from typing import Any
 
-from it_toolkit.enums import CapabilityType, DiagnosticStatus, ModuleSafety, OperatingSystem
+from it_toolkit.enums import (
+    CapabilityType,
+    DiagnosticStatus,
+    ModuleSafety,
+    OperatingSystem,
+)
 from it_toolkit.modules.base import DiagnosticModule
 from it_toolkit.modules.context import ModuleContext
 from it_toolkit.modules.definition import ModuleDefinition
@@ -64,32 +67,23 @@ class ConnectivityDiagnosticsModule(DiagnosticModule):
                 started=started,
             )
 
-        dns_targets = self._normalize_targets(
-            active_config.get("dns_targets", [])
-        )
+        dns_targets = self._normalize_targets(active_config.get("dns_targets", []))
 
-        tcp_targets = self._normalize_targets(
-            active_config.get("tcp_targets", [])
-        )
+        tcp_targets = self._normalize_targets(active_config.get("tcp_targets", []))
 
-        test_gateways = bool(
-            active_config.get("test_gateways", False)
-        )
+        test_gateways = bool(active_config.get("test_gateways", False))
 
         if not dns_targets and not tcp_targets and not test_gateways:
             return self._result(
                 status=DiagnosticStatus.SKIPPED,
                 message=(
-                    "No DNS, TCP, or gateway connectivity targets "
-                    "are configured."
+                    "No DNS, TCP, or gateway connectivity targets are configured."
                 ),
                 data={},
                 started=started,
             )
 
-        timeout = self._get_timeout(
-            active_config.get("timeout_seconds", 3)
-        )
+        timeout = self._get_timeout(active_config.get("timeout_seconds", 3))
 
         results: dict[str, Any] = {
             "dns": [],
@@ -107,9 +101,7 @@ class ConnectivityDiagnosticsModule(DiagnosticModule):
 
         # DNS resolution tests.
         for hostname in dns_targets[:20]:
-            results["dns"].append(
-                self._test_dns(hostname)
-            )
+            results["dns"].append(self._test_dns(hostname))
 
         # TCP connection tests.
         for target in tcp_targets[:20]:
@@ -118,18 +110,14 @@ class ConnectivityDiagnosticsModule(DiagnosticModule):
             if result is not None:
                 results["tcp"].append(result)
             else:
-                warnings.append(
-                    f"Invalid TCP target configuration: {target!r}"
-                )
+                warnings.append(f"Invalid TCP target configuration: {target!r}")
 
         # Optional gateway reachability tests.
         if test_gateways:
             gateways = self._get_default_gateways(context)
 
             for gateway in gateways[:5]:
-                results["gateways"].append(
-                    self._test_gateway(gateway)
-                )
+                results["gateways"].append(self._test_gateway(gateway))
 
             if not gateways:
                 warnings.append(
@@ -137,21 +125,11 @@ class ConnectivityDiagnosticsModule(DiagnosticModule):
                     "gateways were available from the system profile."
                 )
 
-        all_tests = (
-            results["dns"]
-            + results["tcp"]
-            + results["gateways"]
-        )
+        all_tests = results["dns"] + results["tcp"] + results["gateways"]
 
-        successful = sum(
-            1 for item in all_tests
-            if item.get("success") is True
-        )
+        successful = sum(1 for item in all_tests if item.get("success") is True)
 
-        failed = sum(
-            1 for item in all_tests
-            if item.get("success") is False
-        )
+        failed = sum(1 for item in all_tests if item.get("success") is False)
 
         if warnings:
             status = DiagnosticStatus.PARTIAL
@@ -220,21 +198,13 @@ class ConnectivityDiagnosticsModule(DiagnosticModule):
                 type=socket.SOCK_STREAM,
             )
 
-            resolved = sorted(
-                {
-                    item[4][0]
-                    for item in addresses
-                    if item[4]
-                }
-            )
+            resolved = sorted({item[4][0] for item in addresses if item[4]})
 
             return {
                 "target": hostname,
                 "success": bool(resolved),
                 "addresses": resolved,
-                "duration_seconds": round(
-                    time.monotonic() - started, 3
-                ),
+                "duration_seconds": round(time.monotonic() - started, 3),
                 "error": None if resolved else "No addresses returned.",
             }
 
@@ -243,9 +213,7 @@ class ConnectivityDiagnosticsModule(DiagnosticModule):
                 "target": hostname,
                 "success": False,
                 "addresses": [],
-                "duration_seconds": round(
-                    time.monotonic() - started, 3
-                ),
+                "duration_seconds": round(time.monotonic() - started, 3),
                 "error": str(exc),
             }
 
@@ -254,9 +222,7 @@ class ConnectivityDiagnosticsModule(DiagnosticModule):
                 "target": hostname,
                 "success": False,
                 "addresses": [],
-                "duration_seconds": round(
-                    time.monotonic() - started, 3
-                ),
+                "duration_seconds": round(time.monotonic() - started, 3),
                 "error": str(exc),
             }
 
@@ -294,9 +260,7 @@ class ConnectivityDiagnosticsModule(DiagnosticModule):
                     "host": host,
                     "port": port,
                     "success": True,
-                    "duration_seconds": round(
-                        time.monotonic() - started, 3
-                    ),
+                    "duration_seconds": round(time.monotonic() - started, 3),
                     "error": None,
                 }
 
@@ -305,9 +269,7 @@ class ConnectivityDiagnosticsModule(DiagnosticModule):
                 "host": host,
                 "port": port,
                 "success": False,
-                "duration_seconds": round(
-                    time.monotonic() - started, 3
-                ),
+                "duration_seconds": round(time.monotonic() - started, 3),
                 "error": str(exc),
             }
 
@@ -384,9 +346,7 @@ class ConnectivityDiagnosticsModule(DiagnosticModule):
             return {
                 "gateway": gateway,
                 "success": success,
-                "duration_seconds": round(
-                    time.monotonic() - started, 3
-                ),
+                "duration_seconds": round(time.monotonic() - started, 3),
                 "error": (
                     None
                     if success
@@ -400,9 +360,7 @@ class ConnectivityDiagnosticsModule(DiagnosticModule):
             return {
                 "gateway": gateway,
                 "success": False,
-                "duration_seconds": round(
-                    time.monotonic() - started, 3
-                ),
+                "duration_seconds": round(time.monotonic() - started, 3),
                 "error": "Ping executable was not found.",
             }
 
@@ -410,9 +368,7 @@ class ConnectivityDiagnosticsModule(DiagnosticModule):
             return {
                 "gateway": gateway,
                 "success": False,
-                "duration_seconds": round(
-                    time.monotonic() - started, 3
-                ),
+                "duration_seconds": round(time.monotonic() - started, 3),
                 "error": "Ping command timed out.",
             }
 
@@ -420,9 +376,7 @@ class ConnectivityDiagnosticsModule(DiagnosticModule):
             return {
                 "gateway": gateway,
                 "success": False,
-                "duration_seconds": round(
-                    time.monotonic() - started, 3
-                ),
+                "duration_seconds": round(time.monotonic() - started, 3),
                 "error": str(exc),
             }
 
@@ -441,7 +395,5 @@ class ConnectivityDiagnosticsModule(DiagnosticModule):
             status=status,
             summary=message,
             data=data,
-            duration_seconds=round(
-                time.monotonic() - started, 3
-            ),
+            duration_seconds=round(time.monotonic() - started, 3),
         )

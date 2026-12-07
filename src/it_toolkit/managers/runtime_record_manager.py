@@ -1,10 +1,12 @@
 import json
 import os
-
 from pathlib import Path
 
 from it_toolkit.enums import RuntimeOperationStatus
-from it_toolkit.models.runtime_operation import RuntimeOperationRecord, RuntimeOperationResult
+from it_toolkit.models.runtime_operation import (
+    RuntimeOperationRecord,
+    RuntimeOperationResult,
+)
 
 
 class RuntimeAuditLogError(Exception):
@@ -17,7 +19,10 @@ class RuntimeRecordManager:
     def __init__(self, history_path: Path):
         self.history_path = Path(history_path)
 
-    def record(self, result: RuntimeOperationResult,) -> RuntimeOperationRecord:
+    def record(
+        self,
+        result: RuntimeOperationResult,
+    ) -> RuntimeOperationRecord:
         if not isinstance(result, RuntimeOperationResult):
             raise TypeError("record() requires a RuntimeOperationResult.")
 
@@ -35,13 +40,17 @@ class RuntimeRecordManager:
                 ensure_ascii=False,
             )
 
-            with self.history_path.open("a", encoding="utf-8", newline="\n") as history_file:
+            with self.history_path.open(
+                "a", encoding="utf-8", newline="\n"
+            ) as history_file:
                 history_file.write(serialized + "\n")
                 history_file.flush()
                 os.fsync(history_file.fileno())
 
         except (OSError, TypeError, ValueError) as error:
-            raise RuntimeAuditLogError(f"Unable to write runtime audit history: {error}") from error
+            raise RuntimeAuditLogError(
+                f"Unable to write runtime audit history: {error}"
+            ) from error
 
         return record
 
@@ -67,7 +76,9 @@ class RuntimeRecordManager:
                         record = RuntimeOperationRecord.from_dict(data)
 
                     except (json.JSONDecodeError, ValueError, TypeError) as error:
-                        raise RuntimeAuditLogError(f"Invalid runtime audit record at line {line_number}: {error}") from error
+                        raise RuntimeAuditLogError(
+                            f"Invalid runtime audit record at line {line_number}: {error}"
+                        ) from error
 
                     if runtime_id is not None and record.runtime_id != runtime_id:
                         continue
@@ -81,7 +92,9 @@ class RuntimeRecordManager:
                     records.append(record)
 
         except OSError as error:
-            raise RuntimeAuditLogError(f"Unable to read runtime audit history: {error}") from error
+            raise RuntimeAuditLogError(
+                f"Unable to read runtime audit history: {error}"
+            ) from error
 
         return records
 

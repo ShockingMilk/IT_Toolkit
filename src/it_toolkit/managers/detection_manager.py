@@ -1,20 +1,19 @@
-import platform
-import socket
 import getpass
 import os
+import platform
+import socket
 
-from it_toolkit.core.switch import switch_os
 from it_toolkit.config.config_manager import ConfigManager
-from it_toolkit.detectors.windows_detector import WindowsDetector
+from it_toolkit.core.switch import switch_os
 from it_toolkit.detectors.linux_detector import LinuxDetector
 from it_toolkit.detectors.macos_detector import MacOSDetector
-from it_toolkit.detectors.python_detector import PythonDetector
 from it_toolkit.detectors.powershell_detector import PowerShellDetector
-from it_toolkit.enums import OperatingSystem, Runtime, ToolkitMode
-from it_toolkit.models.system_profile import SystemProfile
-from it_toolkit.models.python_info import PythonInfo
+from it_toolkit.detectors.python_detector import PythonDetector
+from it_toolkit.detectors.windows_detector import WindowsDetector
+from it_toolkit.enums import Architecture, OperatingSystem, Runtime, ToolkitMode
 from it_toolkit.models.operating_system import OperatingSystemInfo
-from it_toolkit.enums import Architecture
+from it_toolkit.models.system_profile import SystemProfile
+
 
 class DetectionManager:
     def __init__(self, config: ConfigManager):
@@ -30,28 +29,20 @@ class DetectionManager:
         os_info = switch_os(
             operating_system,
             handlers={
-                OperatingSystem.WINDOWS:
-                    lambda: self.detectors[
-                        OperatingSystem.WINDOWS
-                    ].detect(),
-                OperatingSystem.LINUX:
-                    lambda: self.detectors[
-                        OperatingSystem.LINUX
-                    ].detect(),
-                OperatingSystem.MACOS:
-                    lambda: self.detectors[
-                        OperatingSystem.MACOS
-                    ].detect(),
+                OperatingSystem.WINDOWS: lambda: self.detectors[
+                    OperatingSystem.WINDOWS
+                ].detect(),
+                OperatingSystem.LINUX: lambda: self.detectors[
+                    OperatingSystem.LINUX
+                ].detect(),
+                OperatingSystem.MACOS: lambda: self.detectors[
+                    OperatingSystem.MACOS
+                ].detect(),
             },
-
             default=self._unknown_os,
         )
-        python_info = PythonDetector(
-            self.config
-        ).detect()
-        powershell_info = PowerShellDetector(
-            self.config
-        ).detect()
+        python_info = PythonDetector(self.config).detect()
+        powershell_info = PowerShellDetector(self.config).detect()
         profile = SystemProfile(
             operating_system=os_info,
             python=python_info,
@@ -105,9 +96,7 @@ class DetectionManager:
             return shell_map[launcher_shell]
         if os.environ.get("PSModulePath"):
             return Runtime.POWERSHELL
-        shell_name = os.path.basename(
-            os.environ.get("SHELL", "")
-        ).lower()
+        shell_name = os.path.basename(os.environ.get("SHELL", "")).lower()
         return shell_map.get(
             shell_name,
             Runtime.UNKNOWN,

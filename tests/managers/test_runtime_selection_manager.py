@@ -1,12 +1,11 @@
 import json
 import tempfile
 import unittest
-
 from pathlib import Path
 
 from it_toolkit.enums import RuntimeOperationStatus
-from it_toolkit.managers.runtime_stager import RuntimeStager
 from it_toolkit.managers.runtime_selection_manager import RuntimeSelectionManager
+from it_toolkit.managers.runtime_stager import RuntimeStager
 
 
 class RuntimeSelectionManagerTests(unittest.TestCase):

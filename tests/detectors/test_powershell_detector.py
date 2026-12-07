@@ -1,10 +1,10 @@
 import unittest
-
 from unittest.mock import patch
 
 from it_toolkit.config.config_manager import ConfigManager
 from it_toolkit.detectors.powershell_detector import PowerShellDetector
 from it_toolkit.enums import PowerShellEdition, PowerShellStatus
+
 
 class TestPowerShellDetector(unittest.TestCase):
     def setUp(self):
@@ -37,10 +37,7 @@ class TestPowerShellDetector(unittest.TestCase):
                 result[0].status,
                 PowerShellStatus.SUPPORTED,
             )
-            self.assertEqual(
-                result[0].edition,
-                PowerShellEdition.CORE
-            )
+            self.assertEqual(result[0].edition, PowerShellEdition.CORE)
 
             self.assertTrue(result[0].meets_requirement)
 
@@ -70,9 +67,7 @@ class TestPowerShellDetector(unittest.TestCase):
                 result[0].edition,
                 PowerShellEdition.DESKTOP,
             )
-            self.assertFalse(
-                result[0].meets_requirement
-            )
+            self.assertFalse(result[0].meets_requirement)
 
         @patch.object(PowerShellDetector, "_find_executables")
         @patch.object(PowerShellDetector, "_inspect")
@@ -122,6 +117,7 @@ class TestPowerShellDetector(unittest.TestCase):
             result = self.detector.detect()
 
             self.assertEqual(result, [])
+
 
 if __name__ == "__main__":
     unittest.main()

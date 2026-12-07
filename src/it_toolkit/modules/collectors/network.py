@@ -1,8 +1,6 @@
 import ipaddress
 import json
 import re
-import socket
-from pathlib import Path
 
 from it_toolkit.enums import OperatingSystem
 from it_toolkit.modules.collectors.command import run_command
@@ -13,52 +11,46 @@ def _linux_network() -> dict:
     gateways = []
     warnings = []
 
-    address_result = run_command(
-        ["ip", "-j", "address", "show"]
-    )
+    address_result = run_command(["ip", "-j", "address", "show"])
 
     if address_result["returncode"] == 0:
         try:
-            raw_interfaces = json.loads(
-                address_result["stdout"]
-            )
+            raw_interfaces = json.loads(address_result["stdout"])
 
             for item in raw_interfaces:
                 addresses = []
 
                 for address in item.get("addr_info", []):
-                    addresses.append({
-                        "family": address.get("family"),
-                        "address": address.get("local"),
-                        "prefix_length": address.get("prefixlen"),
-                                        "scope": address.get("scope"),
-                    })
+                    addresses.append(
+                        {
+                            "family": address.get("family"),
+                            "address": address.get("local"),
+                            "prefix_length": address.get("prefixlen"),
+                            "scope": address.get("scope"),
+                        }
+                    )
 
-                interfaces.append({
-                    "name": item.get("ifname"),
-                    "state": item.get("operstate"),
-                    "addresses": addresses,
-                })
+                interfaces.append(
+                    {
+                        "name": item.get("ifname"),
+                        "state": item.get("operstate"),
+                        "addresses": addresses,
+                    }
+                )
 
         except (ValueError, TypeError):
-            warnings.append(
-                "Unable to parse Linux interface information."
-            )
+            warnings.append("Unable to parse Linux interface information.")
     else:
-        warnings.append(
-            "The ip command is unavailable or failed."
-        )
+        warnings.append("The ip command is unavailable or failed.")
 
-    route_result = run_command(
-        ["ip", "-j", "route", "show"]
-    )
+    route_result = run_command(["ip", "-j", "route", "show"])
 
     routes = []
 
     if route_result["returncode"] == 0:
         try:
             routes = json.loads(route_result["stdout"])
-            
+
             for route in routes:
                 if route.get("dst") != "default":
                     continue
@@ -66,10 +58,12 @@ def _linux_network() -> dict:
                 gateway = route.get("gateway")
 
                 if gateway:
-                    gateways.append({
-                        "address": gateway,
-                        "interface": route.get("dev"),
-                    })
+                    gateways.append(
+                        {
+                            "address": gateway,
+                            "interface": route.get("dev"),
+                        }
+                    )
         except (ValueError, TypeError):
             warnings.append("Unable to parse Linux route table.")
 
@@ -91,9 +85,7 @@ def _linux_network() -> dict:
                     dns_servers.append(match.group(1))
 
     except OSError:
-        warnings.append(
-            "Unable to read /etc/resolv.conf."
-        )
+        warnings.append("Unable to read /etc/resolv.conf.")
 
     return {
         "interfaces": interfaces,
@@ -133,12 +125,14 @@ def _windows_network() -> dict:
         except ValueError:
             return
 
-        target.append({
-            "family": "ipv4" if parsed.version == 4 else "ipv6",
-            "address": value,
-            "prefix_length": None,
-            "scope": None,
-        })
+        target.append(
+            {
+                "family": "ipv4" if parsed.version == 4 else "ipv6",
+                "address": value,
+                "prefix_length": None,
+                "scope": None,
+            }
+        )
 
     for line in result["stdout"].splitlines():
         stripped = line.strip()
@@ -188,10 +182,12 @@ def _windows_network() -> dict:
             if value:
                 try:
                     ipaddress.ip_address(value)
-                    gateways.append({
-                        "address": value,
-                        "interface": current["name"],
-                    })
+                    gateways.append(
+                        {
+                            "address": value,
+                            "interface": current["name"],
+                        }
+                    )
                 except ValueError:
                     pass
 
@@ -220,10 +216,12 @@ def _windows_network() -> dict:
             if continuation_field == "dns":
                 dns_servers.append(stripped)
             else:
-                gateways.append({
-                    "address": stripped,
-                    "interface": current["name"],
-                })
+                gateways.append(
+                    {
+                        "address": stripped,
+                        "interface": current["name"],
+                    }
+                )
 
     if current:
         interfaces.append(current)
@@ -231,16 +229,10 @@ def _windows_network() -> dict:
     route_result = run_command(["route", "print", "-4"])
 
     route_text = (
-        route_result["stdout"][:12000]
-        if route_result["returncode"] == 0
-        else ""
+        route_result["stdout"][:12000] if route_result["returncode"] == 0 else ""
     )
 
-    routes = (
-        [{"raw": route_text}]
-        if route_text
-        else []
-    )
+    routes = [{"raw": route_text}] if route_text else []
 
     return {
         "interfaces": interfaces,
@@ -297,29 +289,31 @@ def _macos_network() -> dict:
             )
 
             if ipv4:
-                current["addresses"].append({
-                    "family": "ipv4",
-                    "address": ipv4.group(1),
-                    "prefix_length": None,
-                    "scope": None,
-                })
+                current["addresses"].append(
+                    {
+                        "family": "ipv4",
+                        "address": ipv4.group(1),
+                        "prefix_length": None,
+                        "scope": None,
+                    }
+                )
 
             if ipv6:
-                current["addresses"].append({
-                    "family": "ipv6",
-                    "address": ipv6.group(1),
-                    "prefix_length": None,
-                    "scope": None,
-                })
+                current["addresses"].append(
+                    {
+                        "family": "ipv6",
+                        "address": ipv6.group(1),
+                        "prefix_length": None,
+                        "scope": None,
+                    }
+                )
 
         if current:
             interfaces.append(current)
     else:
         warnings.append("ifconfig could not be executed.")
 
-    gateway_result = run_command(
-        ["route", "-n", "get", "default"]
-    )
+    gateway_result = run_command(["route", "-n", "get", "default"])
 
     if gateway_result["returncode"] == 0:
         match = re.search(
@@ -329,10 +323,12 @@ def _macos_network() -> dict:
         )
 
         if match:
-            gateways.append({
-                "address": match.group(1),
-                "interface": None,
-            })
+            gateways.append(
+                {
+                    "address": match.group(1),
+                    "interface": None,
+                }
+            )
 
     route_table_result = run_command(["netstat", "-rn"])
     routes = (
@@ -376,17 +372,13 @@ def collect_network_information(
             "default_gateways": [],
             "dns_servers": [],
             "routes": [],
-            "warnings": [
-                "Network collection is unsupported on this operating system."
-            ],
+            "warnings": ["Network collection is unsupported on this operating system."],
         }
 
     data = collector()
 
     data["interface_names"] = [
-        item["name"]
-        for item in data["interfaces"]
-        if item.get("name")
+        item["name"] for item in data["interfaces"] if item.get("name")
     ]
 
     return data

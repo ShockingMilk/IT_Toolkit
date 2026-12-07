@@ -1,10 +1,8 @@
 import json
 import re
 import unittest
-
 from datetime import datetime
 from pathlib import Path
-
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 SCHEMA_ROOT = PROJECT_ROOT / "config" / "schemas"
@@ -22,20 +20,14 @@ def valid_session_example():
     return {
         "contract_version": "1.0.0",
         "session_id": "test-session-001",
-        "environment": {
-            "platform": "linux_live",
-            "version": "0.1.0"
-        },
+        "environment": {"platform": "linux_live", "version": "0.1.0"},
         "paths": {
             "toolkit_root": "/shared/toolkit/application",
             "configuration_root": "/shared/toolkit/configuration",
             "session_root": "/shared/sessions/test-session-001",
-            "report_root": "/shared/reports"
+            "report_root": "/shared/reports",
         },
-        "execution": {
-            "mode": "diagnostic",
-            "allow_system_changes": False
-        }
+        "execution": {"mode": "diagnostic", "allow_system_changes": False},
     }
 
 
@@ -47,18 +39,12 @@ def valid_result_example():
         "exit_code": 0,
         "started_at": "2026-11-26T14:00:00Z",
         "completed_at": "2026-11-26T14:05:00Z",
-        "reports": [
-            {
-                "type": "json",
-                "path": "/shared/reports/test.json"
-            }
-        ],
-        "message": "Diagnostics completed."
+        "reports": [{"type": "json", "path": "/shared/reports/test.json"}],
+        "message": "Diagnostics completed.",
     }
 
 
 class ContractSchemaTests(unittest.TestCase):
-
     def test_session_schema_is_valid_json(self):
         schema = load_schema(SESSION_SCHEMA)
 
@@ -96,9 +82,7 @@ class ContractSchemaTests(unittest.TestCase):
     def test_session_example_disallows_system_changes(self):
         example = valid_session_example()
 
-        self.assertFalse(
-            example["execution"]["allow_system_changes"]
-        )
+        self.assertFalse(example["execution"]["allow_system_changes"])
 
     def test_session_identifier_is_safe(self):
         example = valid_session_example()

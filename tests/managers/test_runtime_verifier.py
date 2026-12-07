@@ -4,7 +4,6 @@ import tarfile
 import tempfile
 import unittest
 import zipfile
-
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -13,7 +12,6 @@ from it_toolkit.managers.runtime_verifier import RuntimeVerifier
 
 
 class RuntimeVerifierTests(unittest.TestCase):
-
     def setUp(self):
         self.temp_dir = tempfile.TemporaryDirectory()
         self.root = Path(self.temp_dir.name)
@@ -34,9 +32,7 @@ class RuntimeVerifierTests(unittest.TestCase):
                     "runtime_id": "python-test",
                     "runtime": "python",
                     "version": "3.12.8",
-                    "archive": (
-                        "packages/python/python-runtime.zip"
-                    ),
+                    "archive": ("packages/python/python-runtime.zip"),
                     "archive_format": "zip",
                     "sha256": self._checksum(self.archive),
                     "operating_systems": ["linux"],
@@ -196,15 +192,12 @@ class RuntimeVerifierTests(unittest.TestCase):
         self.assertFalse(result.valid)
         self.assertFalse(result.format_valid)
         self.assertTrue(
-            any("format mismatch" in issue.lower()
-                for issue in result.issues)
+            any("format mismatch" in issue.lower() for issue in result.issues)
         )
 
     def test_invalid_archive_rejected(self):
         self.archive.write_bytes(b"not an archive")
-        self.manifest["runtimes"][0]["sha256"] = (
-            self._checksum(self.archive)
-        )
+        self.manifest["runtimes"][0]["sha256"] = self._checksum(self.archive)
         self.write_manifest()
 
         result = self.verifier.verify_runtime(

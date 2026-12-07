@@ -4,6 +4,7 @@ from it_toolkit.detectors.base_detector import BaseDetector
 from it_toolkit.enums import Architecture, OperatingSystem
 from it_toolkit.models.operating_system import OperatingSystemInfo
 
+
 class WindowsDetector(BaseDetector):
     def detect(self) -> OperatingSystemInfo:
         name = "Windows"

@@ -2,7 +2,6 @@ import hashlib
 import json
 import tempfile
 import unittest
-
 from pathlib import Path
 
 from it_toolkit.enums import InstallationStatus
@@ -20,16 +19,10 @@ class ExecutableStagerTests(unittest.TestCase):
         self.package_directory.mkdir(parents=True)
 
         self.staging_root = self.root / "staged"
-        self.package_file = (
-            self.package_directory / "sample-tool.bin"
-        )
-        self.package_file.write_bytes(
-            b"sample executable package"
-        )
+        self.package_file = self.package_directory / "sample-tool.bin"
+        self.package_file.write_bytes(b"sample executable package")
 
-        checksum = hashlib.sha256(
-            self.package_file.read_bytes()
-        ).hexdigest()
+        checksum = hashlib.sha256(self.package_file.read_bytes()).hexdigest()
 
         manifest = {
             "manifest_version": 1,
@@ -99,12 +92,7 @@ class ExecutableStagerTests(unittest.TestCase):
             approved=True,
         )
 
-        expected = (
-            self.staging_root
-            / "sample-tool"
-            / "1.0.0"
-            / "sample-tool.bin"
-        )
+        expected = self.staging_root / "sample-tool" / "1.0.0" / "sample-tool.bin"
 
         self.assertEqual(
             result.status,
@@ -122,12 +110,7 @@ class ExecutableStagerTests(unittest.TestCase):
         self.assertIn("not executed", result.message.lower())
 
     def test_existing_destination_is_not_overwritten(self):
-        destination = (
-            self.staging_root
-            / "sample-tool"
-            / "1.0.0"
-            / "sample-tool.bin"
-        )
+        destination = self.staging_root / "sample-tool" / "1.0.0" / "sample-tool.bin"
         destination.parent.mkdir(parents=True)
         destination.write_bytes(b"existing file")
 
@@ -149,9 +132,7 @@ class ExecutableStagerTests(unittest.TestCase):
 
     def test_checksum_mismatch_prevents_staging(self):
         manifest_path = self.repository / "manifest.json"
-        manifest = json.loads(
-            manifest_path.read_text(encoding="utf-8")
-        )
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
         manifest["packages"][0]["sha256"] = "0" * 64
         manifest_path.write_text(
             json.dumps(manifest),
@@ -189,9 +170,7 @@ class ExecutableStagerTests(unittest.TestCase):
 
     def test_python_package_is_not_staged(self):
         manifest_path = self.repository / "manifest.json"
-        manifest = json.loads(
-            manifest_path.read_text(encoding="utf-8")
-        )
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
         manifest["packages"][0]["type"] = "python_module"
         manifest_path.write_text(
             json.dumps(manifest),

@@ -2,6 +2,7 @@ from collections.abc import Callable, Sequence
 
 from it_toolkit.menus.menu_item import MenuItem
 
+
 class MenuView:
     def __init__(
         self,
@@ -12,7 +13,7 @@ class MenuView:
         self.output = output_function
 
     def display(
-        self, 
+        self,
         title: str,
         items: Sequence[MenuItem],
         allow_back: bool = False,
@@ -36,10 +37,7 @@ class MenuView:
 
         self.output("-" * 55)
 
-        valid_choices = {
-            str(index)
-            for index in range(1, len(items) + 1)
-        }
+        valid_choices = {str(index) for index in range(1, len(items) + 1)}
         valid_choices.add("0")
 
         while True:

@@ -1,15 +1,16 @@
 import json
 import tempfile
 import unittest
-
 from pathlib import Path
 
 from it_toolkit.enums import Runtime
-from it_toolkit.managers.runtime_catalog_manager import RuntimeCatalogManager, RuntimeRepositoryError
+from it_toolkit.managers.runtime_catalog_manager import (
+    RuntimeCatalogManager,
+    RuntimeRepositoryError,
+)
 
 
 class RuntimeCatalogManagerTests(unittest.TestCase):
-
     def setUp(self):
         self.temp_dir = tempfile.TemporaryDirectory()
         self.root = Path(self.temp_dir.name)
@@ -30,9 +31,7 @@ class RuntimeCatalogManagerTests(unittest.TestCase):
                     "runtime_id": "python-test",
                     "runtime": "python",
                     "version": "3.12.8",
-                    "archive": (
-                        "packages/python/python-runtime.tar.gz"
-                    ),
+                    "archive": ("packages/python/python-runtime.tar.gz"),
                     "archive_format": "tar.gz",
                     "sha256": "a" * 64,
                     "operating_systems": ["linux"],

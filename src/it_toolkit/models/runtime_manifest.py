@@ -1,10 +1,13 @@
 import re
-
 from dataclasses import dataclass
 from pathlib import PurePosixPath
 
-from it_toolkit.enums import Architecture, OperatingSystem, Runtime, RuntimeArchiveFormat
-
+from it_toolkit.enums import (
+    Architecture,
+    OperatingSystem,
+    Runtime,
+    RuntimeArchiveFormat,
+)
 
 _SHA256_PATTERN = re.compile(r"^[a-fA-F0-9]{64}$")
 _SAFE_ID_PATTERN = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]*$")
@@ -68,12 +71,16 @@ class RuntimePackageEntry:
         missing = [field_name for field_name in required if field_name not in data]
 
         if missing:
-            raise RuntimeManifestError("Runtime entry is missing fields: " + ", ".join(missing))
+            raise RuntimeManifestError(
+                "Runtime entry is missing fields: " + ", ".join(missing)
+            )
 
         runtime_id = data["runtime_id"]
         version = data["version"]
 
-        if not isinstance(runtime_id, str) or not _SAFE_ID_PATTERN.fullmatch(runtime_id):
+        if not isinstance(runtime_id, str) or not _SAFE_ID_PATTERN.fullmatch(
+            runtime_id
+        ):
             raise RuntimeManifestError(f"Invalid runtime_id: {runtime_id!r}")
 
         if not isinstance(version, str) or not version.strip():
@@ -82,15 +89,21 @@ class RuntimePackageEntry:
         try:
             runtime = Runtime(data["runtime"])
         except (ValueError, TypeError) as error:
-            raise RuntimeManifestError(f"Unsupported runtime type: {data['runtime']!r}") from error
+            raise RuntimeManifestError(
+                f"Unsupported runtime type: {data['runtime']!r}"
+            ) from error
 
         if runtime not in (Runtime.PYTHON, Runtime.POWERSHELL):
-            raise RuntimeManifestError("Only Python and PowerShell portable runtimes are currently supported.")
+            raise RuntimeManifestError(
+                "Only Python and PowerShell portable runtimes are currently supported."
+            )
 
         try:
             archive_format = RuntimeArchiveFormat(data["archive_format"])
         except (ValueError, TypeError) as error:
-            raise RuntimeManifestError(f"Unsupported runtime archive format: {data['archive_format']!r}") from error
+            raise RuntimeManifestError(
+                f"Unsupported runtime archive format: {data['archive_format']!r}"
+            ) from error
 
         archive = _validate_relative_path(
             data["archive"],
@@ -104,7 +117,9 @@ class RuntimePackageEntry:
         checksum = data["sha256"]
 
         if not isinstance(checksum, str) or not _SHA256_PATTERN.fullmatch(checksum):
-            raise RuntimeManifestError(f"Runtime '{runtime_id}' has an invalid SHA-256 checksum.")
+            raise RuntimeManifestError(
+                f"Runtime '{runtime_id}' has an invalid SHA-256 checksum."
+            )
 
         operating_systems = data["operating_systems"]
         architectures = data["architectures"]
@@ -116,9 +131,7 @@ class RuntimePackageEntry:
             raise RuntimeManifestError("architectures must be a non-empty list.")
 
         valid_os = {item.value for item in OperatingSystem}
-        valid_architectures = {
-            item.value for item in Architecture
-        }
+        valid_architectures = {item.value for item in Architecture}
 
         normalized_os = []
         for item in operating_systems:
@@ -144,10 +157,17 @@ class RuntimePackageEntry:
                 raise RuntimeManifestError(f"{field_name} must be a string or null.")
 
         if runtime == Runtime.PYTHON and data.get("powershell_edition") is not None:
-            raise RuntimeManifestError("Python entries cannot define powershell_edition.")
+            raise RuntimeManifestError(
+                "Python entries cannot define powershell_edition."
+            )
 
-        if runtime == Runtime.POWERSHELL and data.get("python_implementation") is not None:
-            raise RuntimeManifestError("PowerShell entries cannot define python_implementation.")
+        if (
+            runtime == Runtime.POWERSHELL
+            and data.get("python_implementation") is not None
+        ):
+            raise RuntimeManifestError(
+                "PowerShell entries cannot define python_implementation."
+            )
 
         return cls(
             runtime_id=runtime_id,
@@ -178,8 +198,14 @@ class RuntimeManifest:
 
         manifest_version = data.get("manifest_version")
 
-        if not isinstance(manifest_version, int) or isinstance(manifest_version, bool) or manifest_version != 1:
-            raise RuntimeManifestError(f"Unsupported runtime manifest version: {manifest_version!r}")
+        if (
+            not isinstance(manifest_version, int)
+            or isinstance(manifest_version, bool)
+            or manifest_version != 1
+        ):
+            raise RuntimeManifestError(
+                f"Unsupported runtime manifest version: {manifest_version!r}"
+            )
 
         repository_name = data.get("repository_name")
 
@@ -191,10 +217,7 @@ class RuntimeManifest:
         if not isinstance(raw_runtimes, list):
             raise RuntimeManifestError("Runtime manifest runtimes must be a list.")
 
-        runtimes = tuple(
-            RuntimePackageEntry.from_dict(item)
-            for item in raw_runtimes
-        )
+        runtimes = tuple(RuntimePackageEntry.from_dict(item) for item in raw_runtimes)
 
         seen = set()
 
@@ -202,7 +225,9 @@ class RuntimeManifest:
             identity = (entry.runtime_id, entry.version)
 
             if identity in seen:
-                raise RuntimeManifestError(f"Duplicate runtime/version entry: {entry.runtime_id} {entry.version}")
+                raise RuntimeManifestError(
+                    f"Duplicate runtime/version entry: {entry.runtime_id} {entry.version}"
+                )
 
             seen.add(identity)
 

@@ -4,7 +4,6 @@ from it_toolkit.enums import (
     ModuleSafety,
     OperatingSystem,
 )
-
 from it_toolkit.modules.base import DiagnosticModule
 from it_toolkit.modules.context import ModuleContext
 from it_toolkit.modules.definition import ModuleDefinition
@@ -12,23 +11,17 @@ from it_toolkit.modules.results import DiagnosticResult
 
 
 class RuntimeOverviewModule(DiagnosticModule):
-
     _definition = ModuleDefinition(
         module_id="runtime.overview",
         name="Runtime Inventory",
         category="System Information",
         description="View detected Python and PowerShell installations.",
-
         supported_operating_systems=(
             OperatingSystem.WINDOWS,
             OperatingSystem.LINUX,
             OperatingSystem.MACOS,
         ),
-
-        required_capabilities=(
-            CapabilityType.SYSTEM_INFORMATION,
-        ),
-
+        required_capabilities=(CapabilityType.SYSTEM_INFORMATION,),
         safety=ModuleSafety.READ_ONLY,
     )
 
@@ -73,15 +66,9 @@ class RuntimeOverviewModule(DiagnosticModule):
             )
 
         if not powershell_installations:
-            warnings.append(
-                "No PowerShell installations were detected."
-            )
+            warnings.append("No PowerShell installations were detected.")
 
-        status = (
-            DiagnosticStatus.WARNING
-            if warnings
-            else DiagnosticStatus.SUCCESS
-        )
+        status = DiagnosticStatus.WARNING if warnings else DiagnosticStatus.SUCCESS
 
         return DiagnosticResult(
             module_id=self.definition.module_id,

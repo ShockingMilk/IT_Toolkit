@@ -7,11 +7,11 @@ from it_toolkit.modules.results import DiagnosticResult
 from it_toolkit.modules.runner import ModuleRunner
 
 __all__ = [
-    "DiagnosticModule",
     "CompatibilityChecker",
+    "DiagnosticModule",
+    "DiagnosticResult",
     "ModuleContext",
     "ModuleDefinition",
     "ModuleRegistry",
-    "DiagnosticResult",
     "ModuleRunner",
 ]

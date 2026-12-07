@@ -2,6 +2,7 @@ from dataclasses import dataclass
 
 from it_toolkit.enums import CapabilityType
 
+
 @dataclass(frozen=True)
 class MenuItem:
     key: str

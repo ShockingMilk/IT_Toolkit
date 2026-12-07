@@ -1,6 +1,5 @@
 import json
 import os
-
 from pathlib import Path
 
 from it_toolkit.enums import InstallationStatus
@@ -45,13 +44,17 @@ class InstallationRecordManager:
                 ensure_ascii=False,
             )
 
-            with self.history_path.open("a", encoding="utf-8", newline="\n") as history_file:
+            with self.history_path.open(
+                "a", encoding="utf-8", newline="\n"
+            ) as history_file:
                 history_file.write(serialized + "\n")
                 history_file.flush()
                 os.fsync(history_file.fileno())
 
         except (OSError, TypeError, ValueError) as error:
-            raise AuditLogError(f"Unable to write installation audit history: {error}") from error
+            raise AuditLogError(
+                f"Unable to write installation audit history: {error}"
+            ) from error
 
         return record
 
@@ -68,7 +71,10 @@ class InstallationRecordManager:
         records = []
 
         try:
-            with self.history_path.open("r", encoding="utf-8",) as history_file:
+            with self.history_path.open(
+                "r",
+                encoding="utf-8",
+            ) as history_file:
                 for line_number, line in enumerate(history_file, start=1):
                     if not line.strip():
                         continue
@@ -78,7 +84,9 @@ class InstallationRecordManager:
                         record = InstallationRecord.from_dict(data)
 
                     except (json.JSONDecodeError, ValueError, TypeError) as error:
-                        raise AuditLogError(f"Invalid audit record at line {line_number}: {error}") from error
+                        raise AuditLogError(
+                            f"Invalid audit record at line {line_number}: {error}"
+                        ) from error
 
                     if package_id is not None and record.package_id != package_id:
                         continue
@@ -89,7 +97,9 @@ class InstallationRecordManager:
                     records.append(record)
 
         except OSError as error:
-            raise AuditLogError(f"Unable to read installation audit history: {error}") from error
+            raise AuditLogError(
+                f"Unable to read installation audit history: {error}"
+            ) from error
 
         return records
 

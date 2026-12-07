@@ -1,5 +1,6 @@
 from enum import Enum
 
+
 class CapabilityType(str, Enum):
     SYSTEM_INFORMATION = "system.information"
     PYTHON = "runtime.python"

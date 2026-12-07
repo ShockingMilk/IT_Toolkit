@@ -2,18 +2,16 @@ from collections.abc import Callable
 from pathlib import Path
 
 from it_toolkit.menus.main_menu import MainMenu
-from it_toolkit.menus.menu_view import MenuView
 from it_toolkit.menus.menu_item import MenuItem
+from it_toolkit.menus.menu_view import MenuView
 from it_toolkit.models.system_profile import SystemProfile
-
 from it_toolkit.modules.context import ModuleContext
 from it_toolkit.modules.registry import ModuleRegistry
-from it_toolkit.modules.runner import ModuleRunner
 from it_toolkit.modules.results import DiagnosticResult
+from it_toolkit.modules.runner import ModuleRunner
 
 
 class MenuManager:
-
     def __init__(
         self,
         view: MenuView | None = None,
@@ -29,9 +27,7 @@ class MenuManager:
         module_registry: ModuleRegistry | None = None,
         module_runner: ModuleRunner | None = None,
         module_context: ModuleContext | None = None,
-        on_diagnostic_result: Callable[
-            [DiagnosticResult], Path | None
-        ] | None = None,
+        on_diagnostic_result: Callable[[DiagnosticResult], Path | None] | None = None,
         reporting_enabled: bool = True,
     ) -> None:
 
@@ -51,7 +47,6 @@ class MenuManager:
         )
 
         while True:
-
             choice = self.view.display(
                 title="IT TOOLKIT - MAIN MENU",
                 items=items,
@@ -73,9 +68,7 @@ class MenuManager:
             handler = handlers.get(choice)
 
             if handler is None:
-                self.view.output(
-                    "\nThis menu action is not implemented."
-                )
+                self.view.output("\nThis menu action is not implemented.")
             else:
                 handler()
 
@@ -86,13 +79,10 @@ class MenuManager:
         registry: ModuleRegistry,
         runner: ModuleRunner,
         context: ModuleContext,
-        result_handler: Callable[
-            [DiagnosticResult], Path | None
-        ] | None = None,
+        result_handler: Callable[[DiagnosticResult], Path | None] | None = None,
     ) -> None:
 
         while True:
-
             compatible_modules = runner.list_compatible(context)
 
             items = [
@@ -133,14 +123,11 @@ class MenuManager:
                     report_path = result_handler(result)
 
                     if report_path:
-                        self.view.output(
-                            f"\nDiagnostic report saved: {report_path}"
-                        )
+                        self.view.output(f"\nDiagnostic report saved: {report_path}")
 
-            except Exception as error:
-                self.view.output(
-                    f"\nUnable to complete diagnostic: {error}"
-                )
+            # Keep one repository's unexpected failure from aborting the audit run.
+            except Exception as error:  # noqa: BLE001
+                self.view.output(f"\nUnable to complete diagnostic: {error}")
 
             self._pause()
 
@@ -153,9 +140,7 @@ class MenuManager:
         self.view.output(result.module_name.upper())
         self.view.output("=" * 55)
 
-        self.view.output(
-            f"\nStatus: {result.status.value.upper()}"
-        )
+        self.view.output(f"\nStatus: {result.status.value.upper()}")
 
         self.view.output(f"\n{result.summary}")
 
@@ -178,17 +163,13 @@ class MenuManager:
                 self.view.output(f"  - {error}")
 
         if result.duration_seconds is not None:
-            self.view.output(
-                f"\nExecution time: {result.duration_seconds:.4f} seconds"
-            )
+            self.view.output(f"\nExecution time: {result.duration_seconds:.4f} seconds")
 
         self.view.output("\n" + "=" * 55)
 
     def _pause(self) -> None:
         try:
-            self.view.input(
-                "\nPress Enter to return to the menu..."
-            )
+            self.view.input("\nPress Enter to return to the menu...")
         except EOFError:
             return
         except KeyboardInterrupt:

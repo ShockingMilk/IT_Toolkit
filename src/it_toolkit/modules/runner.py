@@ -5,7 +5,6 @@ from it_toolkit.enums import (
     DiagnosticStatus,
     ModuleSafety,
 )
-
 from it_toolkit.modules.compatibility import CompatibilityChecker
 from it_toolkit.modules.context import ModuleContext
 from it_toolkit.modules.registry import ModuleRegistry
@@ -13,7 +12,6 @@ from it_toolkit.modules.results import DiagnosticResult
 
 
 class ModuleRunner:
-
     def __init__(
         self,
         registry: ModuleRegistry,
@@ -22,9 +20,7 @@ class ModuleRunner:
     ):
         self.registry = registry
 
-        self.compatibility_checker = (
-            compatibility_checker or CompatibilityChecker()
-        )
+        self.compatibility_checker = compatibility_checker or CompatibilityChecker()
 
         self.allow_system_changes = allow_system_changes
 
@@ -98,9 +94,7 @@ class ModuleRunner:
                     module_name=definition.name,
                     status=DiagnosticStatus.SKIPPED,
                     summary="Execution blocked by the read-only safety policy.",
-                    warnings=[
-                        "This module is classified as system-changing."
-                    ],
+                    warnings=["This module is classified as system-changing."],
                 )
             )
 
@@ -124,21 +118,18 @@ class ModuleRunner:
             result = module.run(context)
 
             if not isinstance(result, DiagnosticResult):
-                raise TypeError(
-                    "Module must return a DiagnosticResult."
-                )
+                raise TypeError("Module must return a DiagnosticResult.")
 
             return finalize(result)
 
-        except Exception as error:
+        # Keep one repository's unexpected failure from aborting the audit run.
+        except Exception as error:  # noqa: BLE001
             return finalize(
                 DiagnosticResult(
                     module_id=definition.module_id,
                     module_name=definition.name,
                     status=DiagnosticStatus.FAILED,
                     summary="The diagnostic module encountered an error.",
-                    errors=[
-                        f"{type(error).__name__}: {error}"
-                    ],
+                    errors=[f"{type(error).__name__}: {error}"],
                 )
             )

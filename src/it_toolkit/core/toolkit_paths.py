@@ -49,16 +49,10 @@ class ToolkitPaths:
             else application_root / "config"
         )
 
-        data_root = (
-            Path(data_root)
-            if data_root is not None
-            else application_root
-        )
+        data_root = Path(data_root) if data_root is not None else application_root
 
         report_root = (
-            Path(report_root)
-            if report_root is not None
-            else data_root / "reports"
+            Path(report_root) if report_root is not None else data_root / "reports"
         )
 
         dependency_repository_root = (
@@ -73,11 +67,7 @@ class ToolkitPaths:
             else data_root / "dependencies/staged/runtimes"
         )
 
-        audit_root = (
-            Path(audit_root)
-            if audit_root is not None
-            else report_root
-        )
+        audit_root = Path(audit_root) if audit_root is not None else report_root
 
         return cls(
             application_root=application_root,
@@ -98,7 +88,7 @@ class ToolkitPaths:
         return self.audit_root / "runtime_history.jsonl"
 
     def ensure_writable_directories(self):
-        """Create only directories intended to contain generated data."""
+        """Create directories used for generated data."""
 
         for directory in (
             self.report_root,

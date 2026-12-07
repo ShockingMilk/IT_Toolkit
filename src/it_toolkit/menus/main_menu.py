@@ -1,12 +1,11 @@
 from it_toolkit.core.switch import switch_os
 from it_toolkit.enums import CapabilityType, OperatingSystem
 from it_toolkit.menus.menu_item import MenuItem
-from it_toolkit.menus.platform import windows, linux, macos
+from it_toolkit.menus.platform import linux, macos, windows
 from it_toolkit.models.system_profile import SystemProfile
 
 
 class MainMenu:
-
     def build(
         self,
         profile: SystemProfile,
@@ -22,7 +21,6 @@ class MainMenu:
                 capability=CapabilityType.SYSTEM_INFORMATION,
                 description="View detected system information.",
             ),
-
             MenuItem(
                 key="capability_status",
                 label="Capability Status",
@@ -62,10 +60,7 @@ class MainMenu:
         items = [
             item
             for item in items
-            if (
-                item.capability is None
-                or item.capability in available_capabilities
-            )
+            if (item.capability is None or item.capability in available_capabilities)
         ]
 
         platform_handlers = {
@@ -77,17 +72,14 @@ class MainMenu:
         platform_items = switch_os(
             profile.operating_system.family,
             handlers=platform_handlers,
-            default=lambda: [],
+            default=list,
         )
 
         # Apply the same capability filtering to platform entries.
         platform_items = [
             item
             for item in platform_items
-            if (
-                item.capability is None
-                or item.capability in available_capabilities
-            )
+            if (item.capability is None or item.capability in available_capabilities)
         ]
 
         items.extend(platform_items)

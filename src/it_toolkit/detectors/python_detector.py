@@ -6,6 +6,7 @@ from it_toolkit.detectors.base_detector import BaseDetector
 from it_toolkit.models.python_info import PythonInfo
 from it_toolkit.utils.version_utils import version_at_least
 
+
 class PythonDetector(BaseDetector):
     def __init__(self, config: ConfigManager):
         self.config = config

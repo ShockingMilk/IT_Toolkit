@@ -1,12 +1,8 @@
-import os
 import re
 import subprocess
-
-from datetime import datetime, timezone
 from pathlib import Path
 
 from it_toolkit.enums import Runtime, RuntimeOperationStatus
-
 from it_toolkit.managers.runtime_stager import RuntimeStager
 from it_toolkit.models.runtime_execution import RuntimeExecutionResult
 from it_toolkit.models.runtime_operation import RuntimeOperationResult
@@ -66,7 +62,9 @@ class RuntimeExecutionManager:
         parts = value.split("/")
 
         if any(part in ("", ".", "..") for part in parts):
-            raise RuntimeExecutionError("Runtime executable path contains unsafe components.")
+            raise RuntimeExecutionError(
+                "Runtime executable path contains unsafe components."
+            )
 
         return Path(*parts)
 
@@ -77,7 +75,9 @@ class RuntimeExecutionManager:
         root = self.staging_root.resolve()
 
         if self.selection_path.is_symlink():
-            raise RuntimeExecutionError("Runtime selection file cannot be a symbolic link.")
+            raise RuntimeExecutionError(
+                "Runtime selection file cannot be a symbolic link."
+            )
 
         if not self.selection_path.is_file():
             raise RuntimeExecutionError("No portable runtime has been selected.")
@@ -88,7 +88,9 @@ class RuntimeExecutionManager:
             selection = json.loads(self.selection_path.read_text(encoding="utf-8"))
 
         except (OSError, ValueError) as error:
-            raise RuntimeExecutionError(f"Unable to read runtime selection: {error}") from error
+            raise RuntimeExecutionError(
+                f"Unable to read runtime selection: {error}"
+            ) from error
 
         if not isinstance(selection, dict):
             raise RuntimeExecutionError("Runtime selection must be a JSON object.")
@@ -109,7 +111,9 @@ class RuntimeExecutionManager:
         runtime_path = root / runtime_id / version
 
         if runtime_path.is_symlink() or not runtime_path.is_dir():
-            raise RuntimeExecutionError("Selected runtime directory is missing or unsafe.")
+            raise RuntimeExecutionError(
+                "Selected runtime directory is missing or unsafe."
+            )
 
         resolved_runtime = runtime_path.resolve()
 
@@ -117,12 +121,16 @@ class RuntimeExecutionManager:
             resolved_runtime.relative_to(root)
 
         except ValueError as error:
-            raise RuntimeExecutionError("Selected runtime resolves outside the staging directory.") from error
+            raise RuntimeExecutionError(
+                "Selected runtime resolves outside the staging directory."
+            ) from error
 
         metadata_path = resolved_runtime / RuntimeStager.METADATA_FILENAME
 
         if metadata_path.is_symlink() or not metadata_path.is_file():
-            raise RuntimeExecutionError("Selected runtime metadata is missing or unsafe.")
+            raise RuntimeExecutionError(
+                "Selected runtime metadata is missing or unsafe."
+            )
 
         try:
             import json
@@ -130,7 +138,9 @@ class RuntimeExecutionManager:
             metadata = json.loads(metadata_path.read_text(encoding="utf-8"))
 
         except (OSError, ValueError) as error:
-            raise RuntimeExecutionError(f"Unable to read staged runtime metadata: {error}") from error
+            raise RuntimeExecutionError(
+                f"Unable to read staged runtime metadata: {error}"
+            ) from error
 
         if not isinstance(metadata, dict):
             raise RuntimeExecutionError("Runtime metadata must be a JSON object.")
@@ -140,28 +150,26 @@ class RuntimeExecutionManager:
             or metadata.get("runtime_id") != runtime_id
             or metadata.get("version") != version
             or metadata.get("runtime") != selection.get("runtime")
-            or metadata.get("archive_sha256")
-            != selection.get("archive_sha256")
+            or metadata.get("archive_sha256") != selection.get("archive_sha256")
         ):
-            raise RuntimeExecutionError("Selected runtime metadata does not match its selection.")
+            raise RuntimeExecutionError(
+                "Selected runtime metadata does not match its selection."
+            )
 
         executable_relative = self._safe_relative_path(metadata.get("executable"))
 
         executable = resolved_runtime / executable_relative
 
         if executable.is_symlink() or not executable.is_file():
-            raise RuntimeExecutionError("Selected runtime executable is missing or unsafe.")
-
-        expected_executable_hash = metadata.get(
-            "executable_sha256"
-        )
-
-        if (
-            not isinstance(expected_executable_hash, str)
-            or not re.fullmatch(
-                r"[a-fA-F0-9]{64}",
-                expected_executable_hash,
+            raise RuntimeExecutionError(
+                "Selected runtime executable is missing or unsafe."
             )
+
+        expected_executable_hash = metadata.get("executable_sha256")
+
+        if not isinstance(expected_executable_hash, str) or not re.fullmatch(
+            r"[a-fA-F0-9]{64}",
+            expected_executable_hash,
         ):
             raise RuntimeExecutionError(
                 "Staged runtime executable checksum is missing or invalid. "
@@ -186,19 +194,27 @@ class RuntimeExecutionManager:
             resolved_executable.relative_to(resolved_runtime)
 
         except ValueError as error:
-            raise RuntimeExecutionError("Runtime executable resolves outside its runtime directory.") from error
+            raise RuntimeExecutionError(
+                "Runtime executable resolves outside its runtime directory."
+            ) from error
 
         # Confirm the selection file identifies this same staged runtime.
         selected_path = selection.get("runtime_path")
 
         if not isinstance(selected_path, str):
-            raise RuntimeExecutionError("Runtime selection does not contain a valid runtime path.")
+            raise RuntimeExecutionError(
+                "Runtime selection does not contain a valid runtime path."
+            )
 
         try:
             if Path(selected_path).resolve() != resolved_runtime:
-                raise RuntimeExecutionError("Selected runtime path does not match its staged location.")
+                raise RuntimeExecutionError(
+                    "Selected runtime path does not match its staged location."
+                )
         except OSError as error:
-            raise RuntimeExecutionError(f"Unable to resolve selected runtime path: {error}") from error
+            raise RuntimeExecutionError(
+                f"Unable to resolve selected runtime path: {error}"
+            ) from error
 
         return {
             "runtime_id": runtime_id,
@@ -239,15 +255,9 @@ class RuntimeExecutionManager:
     ) -> RuntimeExecutionResult:
         """Run a command using the explicitly selected portable runtime."""
 
-        arguments = self._validate_arguments(
-            arguments or []
-        )
+        arguments = self._validate_arguments(arguments or [])
 
-        timeout = (
-            self.default_timeout
-            if timeout is None
-            else timeout
-        )
+        timeout = self.default_timeout if timeout is None else timeout
 
         if timeout < 1:
             raise ValueError("Timeout must be positive.")
@@ -331,7 +341,9 @@ class RuntimeExecutionManager:
             ]
 
         else:
-            raise RuntimeExecutionError(f"Unsupported portable runtime: {selected['runtime']}")
+            raise RuntimeExecutionError(
+                f"Unsupported portable runtime: {selected['runtime']}"
+            )
 
         result = self.run_selected(
             arguments=arguments,
@@ -379,11 +391,7 @@ class RuntimeExecutionManager:
             destination_path=str(selected["runtime_path"]),
             sha256=selected["archive_sha256"],
             message=message,
-            issues=(
-                [result.error]
-                if result.error
-                else []
-            ),
+            issues=([result.error] if result.error else []),
         )
 
         self.record_manager.record(audit_result)

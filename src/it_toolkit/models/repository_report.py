@@ -19,10 +19,7 @@ class PackageInspection:
         if self.checksum_valid is False:
             return False
 
-        if self.compatible is False:
-            return False
-
-        return True
+        return self.compatible is not False
 
     def to_dict(self) -> dict:
         return {
@@ -53,11 +50,6 @@ class RepositoryInspection:
             "manifest_path": self.manifest_path,
             "valid": self.valid,
             "package_count": len(self.packages),
-            "valid_package_count": sum(
-                package.valid for package in self.packages
-            ),
-            "packages": [
-                package.to_dict()
-                for package in self.packages
-            ],
+            "valid_package_count": sum(package.valid for package in self.packages),
+            "packages": [package.to_dict() for package in self.packages],
         }

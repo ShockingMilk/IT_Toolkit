@@ -1,5 +1,4 @@
 import json
-
 from pathlib import Path
 
 
@@ -19,7 +18,6 @@ def read_json(path: Path) -> dict:
         "r",
         encoding="utf-8",
     ) as file:
-
         return json.load(file)
 
 
@@ -30,15 +28,12 @@ def write_json(
 
     ensure_directory(path.parent)
 
-    temporary_path = path.with_suffix(
-        path.suffix + ".tmp"
-    )
+    temporary_path = path.with_suffix(path.suffix + ".tmp")
 
     with temporary_path.open(
         "w",
         encoding="utf-8",
     ) as file:
-
         json.dump(
             data,
             file,

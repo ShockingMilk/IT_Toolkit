@@ -1,7 +1,6 @@
 import ctypes
 import re
 import shutil
-from pathlib import Path
 
 from it_toolkit.enums import OperatingSystem
 
@@ -25,26 +24,39 @@ def _linux_mounts() -> list[dict]:
 
                 # Decode common mount-table escape sequences.
                 mountpoint = (
-                    mountpoint
-                    .replace("\\040", " ")
+                    mountpoint.replace("\\040", " ")
                     .replace("\\011", "\t")
                     .replace("\\134", "\\")
                 )
 
                 if filesystem in {
-                    "proc", "sysfs", "devtmpfs", "devpts",
-                    "tmpfs", "cgroup", "cgroup2", "overlay",
-                    "securityfs", "debugfs", "tracefs",
-                    "pstore", "configfs", "mqueue",
-                    "hugetlbfs", "fusectl", "autofs",
+                    "proc",
+                    "sysfs",
+                    "devtmpfs",
+                    "devpts",
+                    "tmpfs",
+                    "cgroup",
+                    "cgroup2",
+                    "overlay",
+                    "securityfs",
+                    "debugfs",
+                    "tracefs",
+                    "pstore",
+                    "configfs",
+                    "mqueue",
+                    "hugetlbfs",
+                    "fusectl",
+                    "autofs",
                 }:
                     continue
 
-                mounts.append({
-                    "device": device,
-                    "mountpoint": mountpoint,
-                    "filesystem": filesystem,
-                })
+                mounts.append(
+                    {
+                        "device": device,
+                        "mountpoint": mountpoint,
+                        "filesystem": filesystem,
+                    }
+                )
 
     except OSError:
         return []
@@ -84,15 +96,19 @@ def _macos_mounts() -> list[dict]:
         device, mountpoint, filesystem = match.groups()
 
         if filesystem in {
-            "devfs", "autofs", "nullfs",
+            "devfs",
+            "autofs",
+            "nullfs",
         }:
             continue
 
-        mounts.append({
-            "device": device,
-            "mountpoint": mountpoint,
-            "filesystem": filesystem,
-        })
+        mounts.append(
+            {
+                "device": device,
+                "mountpoint": mountpoint,
+                "filesystem": filesystem,
+            }
+        )
 
     return mounts
 
@@ -109,11 +125,13 @@ def _windows_mounts() -> list[dict]:
 
             drive = f"{chr(65 + index)}:\\"
 
-            mounts.append({
-                "device": drive,
-                "mountpoint": drive,
-                "filesystem": "unknown",
-            })
+            mounts.append(
+                {
+                    "device": drive,
+                    "mountpoint": drive,
+                    "filesystem": "unknown",
+                }
+            )
 
     except (AttributeError, OSError):
         return []
@@ -135,9 +153,7 @@ def collect_storage_information(
     if collector is None:
         return {
             "filesystems": [],
-            "warnings": [
-                "Storage collection is unsupported on this operating system."
-            ],
+            "warnings": ["Storage collection is unsupported on this operating system."],
         }
 
     mounts = collector()
@@ -154,33 +170,33 @@ def collect_storage_information(
             used = usage.used
             free = usage.free
 
-            filesystems.append({
-                **mount,
-                "total_bytes": total,
-                "used_bytes": used,
-                "free_bytes": free,
-                "usage_percent": (
-                    round((used / total) * 100, 2)
-                    if total
-                    else None
-                ),
-                "available": True,
-            })
+            filesystems.append(
+                {
+                    **mount,
+                    "total_bytes": total,
+                    "used_bytes": used,
+                    "free_bytes": free,
+                    "usage_percent": (
+                        round((used / total) * 100, 2) if total else None
+                    ),
+                    "available": True,
+                }
+            )
 
         except (OSError, PermissionError) as error:
-            filesystems.append({
-                **mount,
-                "total_bytes": None,
-                "used_bytes": None,
-                "free_bytes": None,
-                "usage_percent": None,
-                "available": False,
-                "error": str(error),
-            })
-
-            warnings.append(
-                f"Unable to inspect mount point: {mountpoint}"
+            filesystems.append(
+                {
+                    **mount,
+                    "total_bytes": None,
+                    "used_bytes": None,
+                    "free_bytes": None,
+                    "usage_percent": None,
+                    "available": False,
+                    "error": str(error),
+                }
             )
+
+            warnings.append(f"Unable to inspect mount point: {mountpoint}")
 
     return {
         "filesystems": filesystems,

@@ -2,7 +2,6 @@ import hashlib
 import json
 import tempfile
 import unittest
-
 from pathlib import Path
 
 from it_toolkit.enums import (
@@ -21,7 +20,6 @@ from it_toolkit.models.system_profile import SystemProfile
 
 
 class DependencyManagerTests(unittest.TestCase):
-
     def setUp(self):
         self.temp_directory = tempfile.TemporaryDirectory()
         self.root = Path(self.temp_directory.name)
@@ -32,15 +30,11 @@ class DependencyManagerTests(unittest.TestCase):
         self.package_directory = self.repository / "packages"
         self.package_directory.mkdir()
 
-        self.package_file = (
-            self.package_directory / "example.bin"
-        )
+        self.package_file = self.package_directory / "example.bin"
 
         self.package_file.write_bytes(b"example package contents")
 
-        self.checksum = hashlib.sha256(
-            self.package_file.read_bytes()
-        ).hexdigest()
+        self.checksum = hashlib.sha256(self.package_file.read_bytes()).hexdigest()
 
         self.manifest = {
             "manifest_version": 1,
@@ -127,9 +121,7 @@ class DependencyManagerTests(unittest.TestCase):
         report = self.manager.inspect_repository()
 
         self.assertFalse(report.valid)
-        self.assertFalse(
-            report.packages[0].checksum_valid
-        )
+        self.assertFalse(report.packages[0].checksum_valid)
 
     def test_missing_package_file(self):
         self.package_file.unlink()
@@ -137,43 +129,29 @@ class DependencyManagerTests(unittest.TestCase):
         report = self.manager.inspect_repository()
 
         self.assertFalse(report.valid)
-        self.assertFalse(
-            report.packages[0].file_exists
-        )
+        self.assertFalse(report.packages[0].file_exists)
 
     def test_compatible_profile(self):
-        report = self.manager.inspect_repository(
-            self.make_profile()
-        )
+        report = self.manager.inspect_repository(self.make_profile())
 
         self.assertTrue(report.valid)
-        self.assertTrue(
-            report.packages[0].compatible
-        )
+        self.assertTrue(report.packages[0].compatible)
 
     def test_incompatible_operating_system(self):
         report = self.manager.inspect_repository(
-            self.make_profile(
-                operating_system=OperatingSystem.WINDOWS
-            )
+            self.make_profile(operating_system=OperatingSystem.WINDOWS)
         )
 
         self.assertFalse(report.valid)
-        self.assertFalse(
-            report.packages[0].compatible
-        )
+        self.assertFalse(report.packages[0].compatible)
 
     def test_incompatible_architecture(self):
         report = self.manager.inspect_repository(
-            self.make_profile(
-                architecture=Architecture.ARM64
-            )
+            self.make_profile(architecture=Architecture.ARM64)
         )
 
         self.assertFalse(report.valid)
-        self.assertFalse(
-            report.packages[0].compatible
-        )
+        self.assertFalse(report.packages[0].compatible)
 
     def test_missing_manifest(self):
         (self.repository / "manifest.json").unlink()
@@ -201,9 +179,7 @@ class DependencyManagerTests(unittest.TestCase):
         except (OSError, NotImplementedError):
             self.skipTest("Symbolic links are unavailable.")
 
-        self.manifest["packages"][0]["file"] = (
-            "packages/outside-link.bin"
-        )
+        self.manifest["packages"][0]["file"] = "packages/outside-link.bin"
         self.write_manifest()
 
         with self.assertRaises(RepositoryError):

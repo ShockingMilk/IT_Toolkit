@@ -3,8 +3,8 @@ from typing import TypeVar
 
 T = TypeVar("T")
 
-class BaseDetector(ABC):
 
+class BaseDetector(ABC):
     @abstractmethod
     def detect(self) -> T:
         """

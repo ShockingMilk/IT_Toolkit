@@ -1,5 +1,6 @@
 from enum import Enum
 
+
 class Architecture(str, Enum):
     X86 = "x86"
     X86_64 = "x86_64"

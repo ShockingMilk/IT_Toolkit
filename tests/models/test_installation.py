@@ -5,7 +5,6 @@ from it_toolkit.models.installation import InstallationRecord, InstallationResul
 
 
 class InstallationModelTests(unittest.TestCase):
-
     def make_result(
         self,
         status=InstallationStatus.INSTALLED,

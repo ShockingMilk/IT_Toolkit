@@ -1,5 +1,6 @@
 from enum import Enum
 
+
 class Runtime(str, Enum):
     PYTHON = "python"
     POWERSHELL = "powershell"

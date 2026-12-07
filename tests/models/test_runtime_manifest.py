@@ -1,8 +1,11 @@
 import unittest
 
 from it_toolkit.enums import Runtime, RuntimeArchiveFormat
-from it_toolkit.models.runtime_manifest import RuntimeManifest, RuntimeManifestError, RuntimePackageEntry
-
+from it_toolkit.models.runtime_manifest import (
+    RuntimeManifest,
+    RuntimeManifestError,
+    RuntimePackageEntry,
+)
 
 VALID_RUNTIME = {
     "runtime_id": "python-cpython-3.12.8-linux-x86_64",
@@ -19,7 +22,6 @@ VALID_RUNTIME = {
 
 
 class RuntimePackageEntryTests(unittest.TestCase):
-
     def test_valid_python_entry(self):
         entry = RuntimePackageEntry.from_dict(VALID_RUNTIME)
 
@@ -149,21 +151,25 @@ class RuntimePackageEntryTests(unittest.TestCase):
             RuntimeManifest.from_dict(manifest)
 
     def test_empty_runtime_repository_is_valid(self):
-        manifest = RuntimeManifest.from_dict({
-            "manifest_version": 1,
-            "repository_name": "Test Runtimes",
-            "runtimes": [],
-        })
+        manifest = RuntimeManifest.from_dict(
+            {
+                "manifest_version": 1,
+                "repository_name": "Test Runtimes",
+                "runtimes": [],
+            }
+        )
 
         self.assertEqual(manifest.runtimes, ())
 
     def test_unsupported_manifest_version_rejected(self):
         with self.assertRaises(RuntimeManifestError):
-            RuntimeManifest.from_dict({
-                "manifest_version": 2,
-                "repository_name": "Test Runtimes",
-                "runtimes": [],
-            })
+            RuntimeManifest.from_dict(
+                {
+                    "manifest_version": 2,
+                    "repository_name": "Test Runtimes",
+                    "runtimes": [],
+                }
+            )
 
 
 if __name__ == "__main__":

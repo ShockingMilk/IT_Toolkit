@@ -2,7 +2,6 @@ import json
 import os
 import re
 import tempfile
-
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -54,7 +53,9 @@ class RuntimeSelectionManager:
 
         parts = value.split("/")
         if any(part in ("", ".", "..") for part in parts):
-            raise RuntimeSelectionError("Staged executable path contains unsafe components.")
+            raise RuntimeSelectionError(
+                "Staged executable path contains unsafe components."
+            )
 
         return Path(*parts)
 
@@ -85,7 +86,9 @@ class RuntimeSelectionManager:
         try:
             resolved_runtime.relative_to(root)
         except ValueError as error:
-            raise RuntimeSelectionError("Staged runtime resolves outside the staging root.") from error
+            raise RuntimeSelectionError(
+                "Staged runtime resolves outside the staging root."
+            ) from error
 
         metadata_path = resolved_runtime / RuntimeStager.METADATA_FILENAME
 
@@ -95,24 +98,36 @@ class RuntimeSelectionManager:
         try:
             metadata = json.loads(metadata_path.read_text(encoding="utf-8"))
         except (OSError, json.JSONDecodeError) as error:
-            raise RuntimeSelectionError(f"Unable to read staged runtime metadata: {error}") from error
+            raise RuntimeSelectionError(
+                f"Unable to read staged runtime metadata: {error}"
+            ) from error
 
         if not isinstance(metadata, dict):
             raise RuntimeSelectionError("Staged runtime metadata must be an object.")
 
-        if metadata.get("metadata_version") != 1 or metadata.get("runtime_id") != runtime_id or metadata.get("version") != version:
-            raise RuntimeSelectionError("Staged runtime metadata does not match the requested runtime.")
+        if (
+            metadata.get("metadata_version") != 1
+            or metadata.get("runtime_id") != runtime_id
+            or metadata.get("version") != version
+        ):
+            raise RuntimeSelectionError(
+                "Staged runtime metadata does not match the requested runtime."
+            )
 
         executable_relative = self._safe_relative_path(metadata.get("executable"))
         executable = resolved_runtime / executable_relative
 
         if executable.is_symlink() or not executable.is_file():
-            raise RuntimeSelectionError("Staged runtime executable is missing or unsafe.")
+            raise RuntimeSelectionError(
+                "Staged runtime executable is missing or unsafe."
+            )
 
         try:
             executable.resolve().relative_to(resolved_runtime)
         except ValueError as error:
-            raise RuntimeSelectionError("Staged runtime executable resolves outside its runtime directory.") from error
+            raise RuntimeSelectionError(
+                "Staged runtime executable resolves outside its runtime directory."
+            ) from error
 
         return resolved_runtime, metadata, executable
 
@@ -219,9 +234,13 @@ class RuntimeSelectionManager:
         try:
             data = json.loads(self.selection_path.read_text(encoding="utf-8"))
         except (OSError, json.JSONDecodeError) as error:
-            raise RuntimeSelectionError(f"Unable to read runtime selection: {error}") from error
+            raise RuntimeSelectionError(
+                f"Unable to read runtime selection: {error}"
+            ) from error
 
         if not isinstance(data, dict) or data.get("selection_version") != 1:
-            raise RuntimeSelectionError("Runtime selection file has an unsupported format.")
+            raise RuntimeSelectionError(
+                "Runtime selection file has an unsupported format."
+            )
 
         return data

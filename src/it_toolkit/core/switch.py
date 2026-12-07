@@ -1,8 +1,10 @@
-from typing import Callable, TypeVar
+from collections.abc import Callable
+from typing import TypeVar
 
 from it_toolkit.enums import OperatingSystem
 
 T = TypeVar("T")
+
 
 def switch_os(
     operating_system: OperatingSystem,
@@ -32,6 +34,4 @@ def switch_os(
     if default is not None:
         return default()
 
-    raise NotImplementedError(
-        f"No handler registered for {operating_system.value}"
-    )
+    raise NotImplementedError(f"No handler registered for {operating_system.value}")

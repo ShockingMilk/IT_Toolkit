@@ -5,6 +5,7 @@ from it_toolkit.detectors.base_detector import BaseDetector
 from it_toolkit.enums import Architecture, OperatingSystem
 from it_toolkit.models.operating_system import OperatingSystemInfo
 
+
 class LinuxDetector(BaseDetector):
     def detect(self) -> OperatingSystemInfo:
         release = self._read_os_release()
@@ -28,9 +29,7 @@ class LinuxDetector(BaseDetector):
         result = {}
 
         try:
-            for line in release_path.read_text(
-                encoding="utf-8"
-            ).splitlines():
+            for line in release_path.read_text(encoding="utf-8").splitlines():
                 if "=" not in line:
                     continue
 

@@ -1,8 +1,9 @@
+from collections.abc import Mapping
 from copy import deepcopy
 from dataclasses import dataclass, field
 from pathlib import Path
 from types import MappingProxyType
-from typing import Any, Mapping
+from typing import Any
 from uuid import uuid4
 
 from it_toolkit.models.system_profile import SystemProfile
@@ -14,10 +15,7 @@ def _freeze(value):
     """
 
     if isinstance(value, dict):
-        return MappingProxyType({
-            key: _freeze(item)
-            for key, item in value.items()
-        })
+        return MappingProxyType({key: _freeze(item) for key, item in value.items()})
 
     if isinstance(value, list):
         return tuple(_freeze(item) for item in value)
@@ -40,9 +38,7 @@ class ModuleContext:
         compare=False,
     )
 
-    execution_id: str = field(
-        default_factory=lambda: str(uuid4())
-    )
+    execution_id: str = field(default_factory=lambda: str(uuid4()))
 
     def __post_init__(self):
         object.__setattr__(

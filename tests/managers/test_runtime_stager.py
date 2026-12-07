@@ -3,7 +3,6 @@ import json
 import tempfile
 import unittest
 import zipfile
-
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -119,7 +118,9 @@ class RuntimeStagerTests(unittest.TestCase):
             archive.writestr("../outside.txt", "bad")
 
         self.manifest["runtimes"][0]["archive"] = "malicious.zip"
-        self.manifest["runtimes"][0]["sha256"] = hashlib.sha256(malicious.read_bytes()).hexdigest()
+        self.manifest["runtimes"][0]["sha256"] = hashlib.sha256(
+            malicious.read_bytes()
+        ).hexdigest()
 
         (self.repository / "manifest.json").write_text(
             json.dumps(self.manifest),
@@ -142,11 +143,13 @@ class RuntimeStagerTests(unittest.TestCase):
         with zipfile.ZipFile(malicious, "w") as archive:
             info = zipfile.ZipInfo("bin/python3")
             info.create_system = 3
-            info.external_attr = (0o120777 << 16)
+            info.external_attr = 0o120777 << 16
             archive.writestr(info, "../../outside")
 
         self.manifest["runtimes"][0]["archive"] = "link.zip"
-        self.manifest["runtimes"][0]["sha256"] = hashlib.sha256(malicious.read_bytes()).hexdigest()
+        self.manifest["runtimes"][0]["sha256"] = hashlib.sha256(
+            malicious.read_bytes()
+        ).hexdigest()
 
         (self.repository / "manifest.json").write_text(
             json.dumps(self.manifest),
@@ -166,7 +169,9 @@ class RuntimeStagerTests(unittest.TestCase):
         with zipfile.ZipFile(self.archive, "w") as archive:
             archive.writestr("bin/not-python", "placeholder")
 
-        self.manifest["runtimes"][0]["sha256"] = hashlib.sha256(self.archive.read_bytes()).hexdigest()
+        self.manifest["runtimes"][0]["sha256"] = hashlib.sha256(
+            self.archive.read_bytes()
+        ).hexdigest()
 
         (self.repository / "manifest.json").write_text(
             json.dumps(self.manifest),
@@ -202,7 +207,9 @@ class RuntimeStagerTests(unittest.TestCase):
         with zipfile.ZipFile(self.archive, "w") as archive:
             archive.writestr("../escape.txt", "bad")
 
-        self.manifest["runtimes"][0]["sha256"] = hashlib.sha256(self.archive.read_bytes()).hexdigest()
+        self.manifest["runtimes"][0]["sha256"] = hashlib.sha256(
+            self.archive.read_bytes()
+        ).hexdigest()
 
         (self.repository / "manifest.json").write_text(
             json.dumps(self.manifest),
@@ -221,7 +228,6 @@ class RuntimeStagerTests(unittest.TestCase):
         runtime_parent = self.staging / "python-test"
         if runtime_parent.exists():
             self.assertEqual(list(runtime_parent.iterdir()), [])
-
 
     def test_stage_tar_directory_without_trailing_slash(self):
         import io
@@ -244,7 +250,9 @@ class RuntimeStagerTests(unittest.TestCase):
 
         self.manifest["runtimes"][0]["archive"] = archive_path.name
         self.manifest["runtimes"][0]["archive_format"] = "tar.gz"
-        self.manifest["runtimes"][0]["sha256"] = hashlib.sha256(archive_path.read_bytes()).hexdigest()
+        self.manifest["runtimes"][0]["sha256"] = hashlib.sha256(
+            archive_path.read_bytes()
+        ).hexdigest()
 
         (self.repository / "manifest.json").write_text(
             json.dumps(self.manifest),
@@ -262,7 +270,6 @@ class RuntimeStagerTests(unittest.TestCase):
 
         self.assertEqual(result.status, RuntimeOperationStatus.STAGED)
         self.assertTrue((destination / "bin" / "python3").is_file())
-
 
 
 if __name__ == "__main__":

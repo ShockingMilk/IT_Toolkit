@@ -6,7 +6,6 @@ from it_toolkit.modules.results import DiagnosticResult
 
 
 class DiagnosticModule(ABC):
-
     @property
     @abstractmethod
     def definition(self) -> ModuleDefinition:

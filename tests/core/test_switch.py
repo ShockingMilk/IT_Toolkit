@@ -3,15 +3,14 @@ import unittest
 from it_toolkit.core.switch import switch_os
 from it_toolkit.enums import OperatingSystem
 
+
 class TestSwitch(unittest.TestCase):
     def test_windows_handler(self):
         result = switch_os(
             OperatingSystem.WINDOWS,
             handlers={
-                OperatingSystem.WINDOWS:
-                    lambda: "Windows",
-                OperatingSystem.LINUX:
-                    lambda: "Linux",
+                OperatingSystem.WINDOWS: lambda: "Windows",
+                OperatingSystem.LINUX: lambda: "Linux",
             },
         )
         self.assertEqual(result, "Windows")
@@ -20,10 +19,8 @@ class TestSwitch(unittest.TestCase):
         result = switch_os(
             OperatingSystem.LINUX,
             handlers={
-                OperatingSystem.WINDOWS:
-                    lambda: "Windows",
-                OperatingSystem.LINUX:
-                    lambda: "Linux",
+                OperatingSystem.WINDOWS: lambda: "Windows",
+                OperatingSystem.LINUX: lambda: "Linux",
             },
         )
         self.assertEqual(result, "Linux")
@@ -42,6 +39,7 @@ class TestSwitch(unittest.TestCase):
                 OperatingSystem.UNKNOWN,
                 handlers={},
             )
+
 
 if __name__ == "__main__":
     unittest.main()

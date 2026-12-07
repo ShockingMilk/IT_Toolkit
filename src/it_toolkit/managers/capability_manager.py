@@ -3,18 +3,17 @@ from it_toolkit.enums import (
     OperatingSystem,
     PowerShellStatus,
 )
-
 from it_toolkit.models.capability import Capability
 from it_toolkit.models.system_profile import SystemProfile
 
 
 class CapabilityManager:
-
-    SUPPORTED_DIAGNOSTIC_SYSTEMS = {
-        OperatingSystem.WINDOWS,
-        OperatingSystem.LINUX,
-        OperatingSystem.MACOS,
-    }
+    def __init__(self):
+        self.SUPPORTED_DIAGNOSTIC_SYSTEMS = {
+            OperatingSystem.WINDOWS,
+            OperatingSystem.LINUX,
+            OperatingSystem.MACOS,
+        }
 
     def evaluate(
         self,
@@ -24,8 +23,7 @@ class CapabilityManager:
         capabilities = []
 
         operating_system_supported = (
-            profile.operating_system.family
-            in self.SUPPORTED_DIAGNOSTIC_SYSTEMS
+            profile.operating_system.family in self.SUPPORTED_DIAGNOSTIC_SYSTEMS
         )
 
         capabilities.append(
@@ -49,50 +47,52 @@ class CapabilityManager:
         )
 
         legacy_powershell = any(
-            item.installed
-            and item.status == PowerShellStatus.LEGACY
+            item.installed and item.status == PowerShellStatus.LEGACY
             for item in profile.powershell
         )
 
         modern_powershell = any(
-            item.installed
-            and item.status == PowerShellStatus.SUPPORTED
+            item.installed and item.status == PowerShellStatus.SUPPORTED
             for item in profile.powershell
         )
 
-        capabilities.extend([
-            Capability(
-                name=CapabilityType.POWERSHELL_LEGACY,
-                available=legacy_powershell,
-                reason="Legacy PowerShell installation detected.",
-            ),
-            Capability(
-                name=CapabilityType.POWERSHELL_MODERN,
-                available=modern_powershell,
-                reason="Supported PowerShell installation detected.",
-            ),
-        ])
+        capabilities.extend(
+            [
+                Capability(
+                    name=CapabilityType.POWERSHELL_LEGACY,
+                    available=legacy_powershell,
+                    reason="Legacy PowerShell installation detected.",
+                ),
+                Capability(
+                    name=CapabilityType.POWERSHELL_MODERN,
+                    available=modern_powershell,
+                    reason="Supported PowerShell installation detected.",
+                ),
+            ]
+        )
 
-        capabilities.extend([
-            Capability(
-                name=CapabilityType.NETWORK,
-                available=operating_system_supported,
-                reason=(
-                    "Network diagnostic collectors are supported."
-                    if operating_system_supported
-                    else "Network diagnostics are unsupported on this operating system."
+        capabilities.extend(
+            [
+                Capability(
+                    name=CapabilityType.NETWORK,
+                    available=operating_system_supported,
+                    reason=(
+                        "Network diagnostic collectors are supported."
+                        if operating_system_supported
+                        else "Network diagnostics are unsupported on this operating system."
+                    ),
                 ),
-            ),
-            Capability(
-                name=CapabilityType.STORAGE,
-                available=operating_system_supported,
-                reason=(
-                    "Storage diagnostic collectors are supported."
-                    if operating_system_supported
-                    else "Storage diagnostics are unsupported on this operating system."
+                Capability(
+                    name=CapabilityType.STORAGE,
+                    available=operating_system_supported,
+                    reason=(
+                        "Storage diagnostic collectors are supported."
+                        if operating_system_supported
+                        else "Storage diagnostics are unsupported on this operating system."
+                    ),
                 ),
-            ),
-        ])
+            ]
+        )
 
         capabilities.append(
             Capability(

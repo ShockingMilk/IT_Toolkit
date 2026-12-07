@@ -2,15 +2,14 @@ import unittest
 from unittest.mock import patch
 
 from it_toolkit.config.config_manager import ConfigManager
-from it_toolkit.managers.detection_manager import DetectionManager
 from it_toolkit.enums import OperatingSystem, Runtime
+from it_toolkit.managers.detection_manager import DetectionManager
+
 
 class TestDetectionManager(unittest.TestCase):
     def setUp(self):
         self.config = ConfigManager()
-        self.manager = DetectionManager(
-            self.config
-        )
+        self.manager = DetectionManager(self.config)
 
     @patch("it_toolkit.managers.detection_manager.platform.system")
     def test_detect_windows(self, mock_system):
@@ -52,6 +51,7 @@ class TestDetectionManager(unittest.TestCase):
             result,
             Runtime.POWERSHELL,
         )
+
 
 if __name__ == "__main__":
     unittest.main()

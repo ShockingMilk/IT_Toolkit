@@ -1,9 +1,8 @@
-from dataclasses import dataclass
 import re
+from dataclasses import dataclass
 from pathlib import PurePosixPath
 
 from it_toolkit.enums import DependencyType
-
 
 _SHA256_PATTERN = re.compile(r"^[a-fA-F0-9]{64}$")
 
@@ -45,9 +44,7 @@ class PackageEntry:
 
         for field_name in required:
             if field_name not in data:
-                raise ManifestError(
-                    f"Package entry is missing '{field_name}'."
-                )
+                raise ManifestError(f"Package entry is missing '{field_name}'.")
 
         for field_name in ("package_id", "name", "version"):
             value = data[field_name]
@@ -78,9 +75,7 @@ class PackageEntry:
             or ".." in relative_path.parts
             or "\\" in file_name
         ):
-            raise ManifestError(
-                f"Unsafe package file path: {file_name!r}"
-            )
+            raise ManifestError(f"Unsafe package file path: {file_name!r}")
 
         checksum = data["sha256"]
 
@@ -93,14 +88,10 @@ class PackageEntry:
         architectures = data["architectures"]
 
         if not isinstance(operating_systems, list) or not operating_systems:
-            raise ManifestError(
-                "operating_systems must be a non-empty list."
-            )
+            raise ManifestError("operating_systems must be a non-empty list.")
 
         if not isinstance(architectures, list) or not architectures:
-            raise ManifestError(
-                "architectures must be a non-empty list."
-            )
+            raise ManifestError("architectures must be a non-empty list.")
 
         if not all(
             isinstance(item, str) and item.strip()
@@ -121,9 +112,7 @@ class PackageEntry:
             value = data.get(field_name)
 
             if value is not None and not isinstance(value, str):
-                raise ManifestError(
-                    f"'{field_name}' must be a string or null."
-                )
+                raise ManifestError(f"'{field_name}' must be a string or null.")
 
         return cls(
             package_id=data["package_id"].strip(),
@@ -132,12 +121,8 @@ class PackageEntry:
             dependency_type=dependency_type,
             file=file_name,
             sha256=checksum.lower(),
-            operating_systems=tuple(
-                item.lower() for item in operating_systems
-            ),
-            architectures=tuple(
-                item.lower() for item in architectures
-            ),
+            operating_systems=tuple(item.lower() for item in operating_systems),
+            architectures=tuple(item.lower() for item in architectures),
             python_min_version=data.get("python_min_version"),
             python_max_version=data.get("python_max_version"),
             python_implementation=data.get("python_implementation"),
@@ -159,26 +144,19 @@ class PackageManifest:
         manifest_version = data.get("manifest_version")
 
         if manifest_version != 1:
-            raise ManifestError(
-                f"Unsupported manifest version: {manifest_version!r}"
-            )
+            raise ManifestError(f"Unsupported manifest version: {manifest_version!r}")
 
         repository_name = data.get("repository_name")
 
         if not isinstance(repository_name, str) or not repository_name.strip():
-            raise ManifestError(
-                "repository_name must be a non-empty string."
-            )
+            raise ManifestError("repository_name must be a non-empty string.")
 
         raw_packages = data.get("packages")
 
         if not isinstance(raw_packages, list):
             raise ManifestError("Manifest packages must be a list.")
 
-        packages = tuple(
-            PackageEntry.from_dict(item)
-            for item in raw_packages
-        )
+        packages = tuple(PackageEntry.from_dict(item) for item in raw_packages)
 
         seen = set()
 

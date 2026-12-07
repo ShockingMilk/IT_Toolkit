@@ -1,13 +1,13 @@
 import unittest
-
 from unittest.mock import Mock
 
-from it_toolkit.menus.menu_manager import MenuManager
+from it_toolkit.enums import Architecture, OperatingSystem
 from it_toolkit.menus.menu_item import MenuItem
-from it_toolkit.models.system_profile import SystemProfile
+from it_toolkit.menus.menu_manager import MenuManager
 from it_toolkit.models.operating_system import OperatingSystemInfo
 from it_toolkit.models.python_info import PythonInfo
-from it_toolkit.enums import OperatingSystem, Architecture
+from it_toolkit.models.system_profile import SystemProfile
+
 
 class TestMenuManager(unittest.TestCase):
     def setUp(self):
@@ -68,12 +68,10 @@ class TestMenuManager(unittest.TestCase):
     def test_unknown_action_does_not_crash(self):
         self.view.display.side_effect = ["unknown", "0"]
 
-        self.manager.run(
-            self.profile,
-            handlers={}
-        )
+        self.manager.run(self.profile, handlers={})
 
         self.view.output.assert_any_call("\nThis menu action is not implemented.")
+
 
 if __name__ == "__main__":
     unittest.main()

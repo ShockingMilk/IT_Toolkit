@@ -3,6 +3,7 @@ import unittest
 from it_toolkit.menus.menu_item import MenuItem
 from it_toolkit.menus.menu_view import MenuView
 
+
 class TestMenuView(unittest.TestCase):
     def test_valid_selection(self):
         responses = iter(["2"])
@@ -60,6 +61,7 @@ class TestMenuView(unittest.TestCase):
         result = view.display("TEST MENU", [])
 
         self.assertEqual(result, "0")
+
 
 if __name__ == "__main__":
     unittest.main()

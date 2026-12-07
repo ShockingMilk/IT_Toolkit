@@ -5,7 +5,6 @@ from it_toolkit.enums import (
     ModuleSafety,
     OperatingSystem,
 )
-
 from it_toolkit.modules.dependency import ModuleDependency
 
 
@@ -18,13 +17,9 @@ class ModuleDefinition:
 
     supported_operating_systems: tuple[OperatingSystem, ...]
 
-    required_capabilities: tuple[CapabilityType, ...] = field(
-        default_factory=tuple
-    )
+    required_capabilities: tuple[CapabilityType, ...] = field(default_factory=tuple)
 
-    dependencies: tuple[ModuleDependency, ...] = field(
-        default_factory=tuple
-    )
+    dependencies: tuple[ModuleDependency, ...] = field(default_factory=tuple)
 
     safety: ModuleSafety = ModuleSafety.READ_ONLY
 
@@ -46,6 +41,4 @@ class ModuleDefinition:
         if len(set(self.supported_operating_systems)) != len(
             self.supported_operating_systems
         ):
-            raise ValueError(
-                "Supported operating systems cannot contain duplicates."
-            )
+            raise ValueError("Supported operating systems cannot contain duplicates.")

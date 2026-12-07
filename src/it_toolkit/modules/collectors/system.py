@@ -3,7 +3,6 @@ import platform
 import re
 import sys
 
-from it_toolkit.enums import OperatingSystem
 from it_toolkit.modules.collectors.command import run_command
 
 
@@ -23,17 +22,13 @@ def _cpu_model() -> str | None:
                 encoding="utf-8",
             ) as file:
                 for line in file:
-                    if line.lower().startswith(
-                        ("model name", "hardware")
-                    ):
+                    if line.lower().startswith(("model name", "hardware")):
                         return line.split(":", 1)[-1].strip()
         except OSError:
             pass
 
     if system == "darwin":
-        result = run_command(
-            ["sysctl", "-n", "machdep.cpu.brand_string"]
-        )
+        result = run_command(["sysctl", "-n", "machdep.cpu.brand_string"])
 
         if result["returncode"] == 0 and result["stdout"]:
             return result["stdout"]
@@ -57,9 +52,7 @@ def _linux_memory() -> dict:
                 )
 
                 if match:
-                    values[match.group(1)] = (
-                        int(match.group(2)) * 1024
-                    )
+                    values[match.group(1)] = int(match.group(2)) * 1024
 
     except OSError as error:
         return {
@@ -80,11 +73,7 @@ def _linux_memory() -> dict:
         "available": True,
         "total_bytes": total,
         "available_bytes": available,
-        "used_bytes": (
-            total - available
-            if available is not None
-            else None
-        ),
+        "used_bytes": (total - available if available is not None else None),
     }
 
 
@@ -106,9 +95,7 @@ def _windows_memory() -> dict:
     status.dwLength = ctypes.sizeof(status)
 
     try:
-        result = ctypes.windll.kernel32.GlobalMemoryStatusEx(
-            ctypes.byref(status)
-        )
+        result = ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(status))
 
         if not result:
             return {
@@ -120,9 +107,7 @@ def _windows_memory() -> dict:
             "available": True,
             "total_bytes": status.ullTotalPhys,
             "available_bytes": status.ullAvailPhys,
-            "used_bytes": (
-                status.ullTotalPhys - status.ullAvailPhys
-            ),
+            "used_bytes": (status.ullTotalPhys - status.ullAvailPhys),
             "usage_percent": status.dwMemoryLoad,
         }
 
@@ -134,14 +119,9 @@ def _windows_memory() -> dict:
 
 
 def _macos_memory() -> dict:
-    total_result = run_command(
-        ["sysctl", "-n", "hw.memsize"]
-    )
+    total_result = run_command(["sysctl", "-n", "hw.memsize"])
 
-    if (
-        total_result["returncode"] != 0
-        or not total_result["stdout"].isdigit()
-    ):
+    if total_result["returncode"] != 0 or not total_result["stdout"].isdigit():
         return {
             "available": False,
             "error": "Unable to determine physical memory.",
@@ -164,11 +144,7 @@ def _macos_memory() -> dict:
         vm_result["stdout"],
     )
 
-    page_size = (
-        int(page_match.group(1))
-        if page_match
-        else 4096
-    )
+    page_size = int(page_match.group(1)) if page_match else 4096
 
     page_counts = {}
 
@@ -179,9 +155,7 @@ def _macos_memory() -> dict:
         )
 
         if match:
-            page_counts[match.group(1).lower()] = int(
-                float(match.group(2))
-            )
+            page_counts[match.group(1).lower()] = int(float(match.group(2)))
 
     free_pages = sum(
         page_counts.get(name, 0)
@@ -238,9 +212,7 @@ def collect_system_information() -> dict:
             "architecture": platform.architecture()[0],
         },
         "cpu": {
-            "logical_processors": (
-                __import__("os").cpu_count()
-            ),
+            "logical_processors": (__import__("os").cpu_count()),
             "model": _cpu_model(),
         },
         "memory": memory,

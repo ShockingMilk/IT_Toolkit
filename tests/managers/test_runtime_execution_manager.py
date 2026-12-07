@@ -2,16 +2,16 @@ import hashlib
 import json
 import tempfile
 import unittest
-
 from pathlib import Path
-from unittest.mock import patch, Mock
+from unittest.mock import Mock, patch
 
-from it_toolkit.managers.runtime_execution_manager import RuntimeExecutionError, RuntimeExecutionManager
+from it_toolkit.managers.runtime_execution_manager import (
+    RuntimeExecutionError,
+    RuntimeExecutionManager,
+)
 
 
 class RuntimeExecutionManagerTests(unittest.TestCase):
-
-
     def setUp(self):
         self.temporary_directory = tempfile.TemporaryDirectory()
         self.root = Path(self.temporary_directory.name)
@@ -71,8 +71,9 @@ class RuntimeExecutionManagerTests(unittest.TestCase):
             encoding="utf-8",
         )
 
-        self.manager = RuntimeExecutionManager(staging_root=self.staging,)
-
+        self.manager = RuntimeExecutionManager(
+            staging_root=self.staging,
+        )
 
     def tearDown(self):
         self.temporary_directory.cleanup()
@@ -103,9 +104,7 @@ class RuntimeExecutionManagerTests(unittest.TestCase):
             stderr="",
         )
 
-        result = self.manager.run_selected(
-            ["--version"]
-        )
+        result = self.manager.run_selected(["--version"])
 
         self.assertTrue(result.success)
         self.assertEqual(result.return_code, 0)
@@ -251,7 +250,6 @@ class RuntimeExecutionManagerTests(unittest.TestCase):
         with self.assertRaises(RuntimeExecutionError):
             self.manager.get_selected_runtime()
 
-
     @patch("it_toolkit.managers.runtime_execution_manager.subprocess.run")
     def test_probe_selected_powershell(self, mock_run):
         # Create a separate staged PowerShell runtime.
@@ -322,14 +320,12 @@ class RuntimeExecutionManagerTests(unittest.TestCase):
             command,
         )
 
-
     @patch("it_toolkit.managers.runtime_execution_manager.subprocess.run")
     def test_execution_is_audited(self, mock_run):
+        from it_toolkit.enums import RuntimeOperationStatus
         from it_toolkit.managers.runtime_record_manager import (
             RuntimeRecordManager,
         )
-
-        from it_toolkit.enums import RuntimeOperationStatus
 
         mock_run.return_value = Mock(
             returncode=0,
@@ -337,9 +333,7 @@ class RuntimeExecutionManagerTests(unittest.TestCase):
             stderr="",
         )
 
-        audit = RuntimeRecordManager(
-            self.root / "reports/runtime-history.jsonl"
-        )
+        audit = RuntimeRecordManager(self.root / "reports/runtime-history.jsonl")
 
         manager = RuntimeExecutionManager(
             staging_root=self.staging,

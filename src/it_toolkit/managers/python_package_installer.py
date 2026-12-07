@@ -2,14 +2,12 @@ import os
 import re
 import shutil
 import subprocess
-
 from datetime import datetime, timezone
 from pathlib import Path
 
 from it_toolkit.enums import DependencyType, InstallationStatus
 from it_toolkit.managers.dependency_manager import DependencyManager, RepositoryError
 from it_toolkit.models.installation import InstallationResult
-
 
 _SAFE_COMPONENT = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._+-]*$")
 
@@ -35,14 +33,10 @@ class PythonPackageInstaller:
         self.repository = DependencyManager(repository_path)
         self.record_manager = record_manager
 
-        self.installation_root = Path(
-            installation_root
-        ).resolve()
+        self.installation_root = Path(installation_root).resolve()
 
         if timeout_seconds <= 0:
-            raise ValueError(
-                "timeout_seconds must be greater than zero."
-            )
+            raise ValueError("timeout_seconds must be greater than zero.")
 
         self.timeout_seconds = timeout_seconds
 
@@ -76,9 +70,7 @@ class PythonPackageInstaller:
             status=status,
             source_path=str(source_path),
             destination_path=(
-                str(destination_path)
-                if destination_path is not None
-                else None
+                str(destination_path) if destination_path is not None else None
             ),
             sha256=package.sha256,
             started_at=started_at,
@@ -142,18 +134,13 @@ class PythonPackageInstaller:
             (
                 item
                 for item in manifest.packages
-                if (
-                    item.package_id == package_id
-                    and item.version == version
-                )
+                if (item.package_id == package_id and item.version == version)
             ),
             None,
         )
 
         if package is None:
-            raise RepositoryError(
-                f"Package not found: {package_id} {version}"
-            )
+            raise RepositoryError(f"Package not found: {package_id} {version}")
 
         if package.dependency_type != DependencyType.PYTHON_MODULE:
             return self._result(
@@ -242,12 +229,7 @@ class PythonPackageInstaller:
             )
 
         # Verify the complete repository entry against the supplied profile.
-        try:
-            inspection = self.repository.inspect_repository(
-                profile
-            )
-        except RepositoryError:
-            raise
+        inspection = self.repository.inspect_repository(profile)
 
         package_inspection = next(
             (
@@ -293,22 +275,14 @@ class PythonPackageInstaller:
                 list(package_inspection.issues),
             )
 
-        source_path = Path(
-            package_inspection.file_path
-        ).resolve()
+        source_path = Path(package_inspection.file_path).resolve()
 
-        destination = (
-            self.installation_root
-            / package.package_id
-            / package.version
-        )
+        destination = self.installation_root / package.package_id / package.version
 
         destination = destination.resolve()
 
         try:
-            destination.relative_to(
-                self.installation_root
-            )
+            destination.relative_to(self.installation_root)
         except ValueError:
             return self._result(
                 package,

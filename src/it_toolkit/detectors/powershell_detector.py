@@ -1,7 +1,6 @@
 import os
 import shutil
 import sys
-
 from pathlib import Path
 
 from it_toolkit.config.config_manager import ConfigManager
@@ -10,6 +9,7 @@ from it_toolkit.enums import PowerShellEdition, PowerShellStatus
 from it_toolkit.models.powershell_info import PowerShellInfo
 from it_toolkit.utils.command_runner import run_command
 from it_toolkit.utils.version_utils import version_at_least
+
 
 class PowerShellDetector(BaseDetector):
     def __init__(self, config: ConfigManager):
@@ -71,20 +71,12 @@ class PowerShellDetector(BaseDetector):
                 "ProgramFiles",
                 r"C:\Program Files",
             )
-            candidates.extend([
-                str(
-                    Path(program_files)
-                    / "PowerShell"
-                    / "7"
-                    / "pwsh.exe"
-                ),
-                str(
-                    Path(program_files)
-                    / "PowerShell"
-                    / "7-preview"
-                    / "pwsh.exe"
-                ),
-            ])
+            candidates.extend(
+                [
+                    str(Path(program_files) / "PowerShell" / "7" / "pwsh.exe"),
+                    str(Path(program_files) / "PowerShell" / "7-preview" / "pwsh.exe"),
+                ]
+            )
         else:
             candidates = [
                 "pwsh",
@@ -125,6 +117,7 @@ class PowerShellDetector(BaseDetector):
 
         try:
             import json
+
             return json.loads(result.stdout)
         except (ValueError, TypeError):
             return None

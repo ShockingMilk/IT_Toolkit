@@ -1,23 +1,21 @@
 import json
 import unittest
-
 from types import SimpleNamespace
 
 from it_toolkit.enums import (
     CapabilityType,
+    DependencyType,
     DiagnosticStatus,
     ModuleSafety,
     OperatingSystem,
 )
-
 from it_toolkit.modules.base import DiagnosticModule
 from it_toolkit.modules.context import ModuleContext
 from it_toolkit.modules.definition import ModuleDefinition
-from it_toolkit.enums import DependencyType
 from it_toolkit.modules.dependency import ModuleDependency
 from it_toolkit.modules.registry import ModuleRegistry
-from it_toolkit.modules.runner import ModuleRunner
 from it_toolkit.modules.results import DiagnosticResult
+from it_toolkit.modules.runner import ModuleRunner
 
 
 def create_context(
@@ -48,7 +46,6 @@ def create_context(
 
 
 class SuccessfulModule(DiagnosticModule):
-
     _definition = ModuleDefinition(
         module_id="test.success",
         name="Successful Test",
@@ -59,9 +56,7 @@ class SuccessfulModule(DiagnosticModule):
             OperatingSystem.LINUX,
             OperatingSystem.MACOS,
         ),
-        required_capabilities=(
-            CapabilityType.SYSTEM_INFORMATION,
-        ),
+        required_capabilities=(CapabilityType.SYSTEM_INFORMATION,),
     )
 
     @property
@@ -80,7 +75,6 @@ class SuccessfulModule(DiagnosticModule):
 
 
 class FailingModule(SuccessfulModule):
-
     _definition = ModuleDefinition(
         module_id="test.failure",
         name="Failing Test",
@@ -98,20 +92,16 @@ class FailingModule(SuccessfulModule):
 
 
 class WindowsOnlyModule(SuccessfulModule):
-
     _definition = ModuleDefinition(
         module_id="test.windows",
         name="Windows Only Test",
         category="Testing",
         description="Windows-only module.",
-        supported_operating_systems=(
-            OperatingSystem.WINDOWS,
-        ),
+        supported_operating_systems=(OperatingSystem.WINDOWS,),
     )
 
 
 class MissingDependencyModule(SuccessfulModule):
-
     _definition = ModuleDefinition(
         module_id="test.dependency",
         name="Missing Dependency Test",
@@ -132,7 +122,6 @@ class MissingDependencyModule(SuccessfulModule):
 
 
 class SystemChangeModule(SuccessfulModule):
-
     _definition = ModuleDefinition(
         module_id="test.system_change",
         name="System Change Test",
@@ -148,7 +137,6 @@ class SystemChangeModule(SuccessfulModule):
 
 
 class ModuleRegistryTests(unittest.TestCase):
-
     def setUp(self):
         self.registry = ModuleRegistry()
 
@@ -174,9 +162,7 @@ class ModuleRegistryTests(unittest.TestCase):
 
         self.registry.register(module)
 
-        retrieved = self.registry.get(
-            "test.success"
-        )
+        retrieved = self.registry.get("test.success")
 
         self.assertIs(
             retrieved,
@@ -190,22 +176,15 @@ class ModuleRegistryTests(unittest.TestCase):
 
 
 class ModuleRunnerTests(unittest.TestCase):
-
     def setUp(self):
 
         self.registry = ModuleRegistry()
 
-        self.registry.register(
-            SuccessfulModule()
-        )
+        self.registry.register(SuccessfulModule())
 
-        self.registry.register(
-            FailingModule()
-        )
+        self.registry.register(FailingModule())
 
-        self.runner = ModuleRunner(
-            registry=self.registry
-        )
+        self.runner = ModuleRunner(registry=self.registry)
 
         self.context = create_context()
 
@@ -270,9 +249,7 @@ class ModuleRunnerTests(unittest.TestCase):
             self.context,
         )
 
-        serialized = json.dumps(
-            result.to_dict()
-        )
+        serialized = json.dumps(result.to_dict())
 
         self.assertIsInstance(
             serialized,
@@ -292,28 +269,19 @@ class ModuleRunnerTests(unittest.TestCase):
 
 
 class ModuleCompatibilityTests(unittest.TestCase):
-
     def setUp(self):
 
         self.registry = ModuleRegistry()
 
-        self.registry.register(
-            WindowsOnlyModule()
-        )
+        self.registry.register(WindowsOnlyModule())
 
-        self.registry.register(
-            MissingDependencyModule()
-        )
+        self.registry.register(MissingDependencyModule())
 
-        self.runner = ModuleRunner(
-            registry=self.registry
-        )
+        self.runner = ModuleRunner(registry=self.registry)
 
     def test_unsupported_os_is_skipped(self):
 
-        context = create_context(
-            operating_system=OperatingSystem.LINUX
-        )
+        context = create_context(operating_system=OperatingSystem.LINUX)
 
         result = self.runner.run(
             "test.windows",
@@ -343,22 +311,17 @@ class ModuleCompatibilityTests(unittest.TestCase):
 
 
 class ModuleSafetyTests(unittest.TestCase):
-
     def setUp(self):
 
         self.registry = ModuleRegistry()
 
-        self.registry.register(
-            SystemChangeModule()
-        )
+        self.registry.register(SystemChangeModule())
 
         self.context = create_context()
 
     def test_system_change_module_blocked_by_default(self):
 
-        runner = ModuleRunner(
-            registry=self.registry
-        )
+        runner = ModuleRunner(registry=self.registry)
 
         result = runner.run(
             "test.system_change",
@@ -372,13 +335,9 @@ class ModuleSafetyTests(unittest.TestCase):
 
     def test_system_change_module_not_listed_by_default(self):
 
-        runner = ModuleRunner(
-            registry=self.registry
-        )
+        runner = ModuleRunner(registry=self.registry)
 
-        compatible = runner.list_compatible(
-            self.context
-        )
+        compatible = runner.list_compatible(self.context)
 
         self.assertEqual(
             compatible,

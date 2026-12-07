@@ -1,8 +1,9 @@
 from pathlib import Path
 
 from it_toolkit.config.config_manager import ConfigManager
-from it_toolkit.managers.detection_manager import DetectionManager
+from it_toolkit.core.toolkit_paths import ToolkitPaths
 from it_toolkit.managers.capability_manager import CapabilityManager
+from it_toolkit.managers.detection_manager import DetectionManager
 from it_toolkit.managers.report_manager import ReportManager
 from it_toolkit.managers.runtime_execution_manager import RuntimeExecutionManager
 from it_toolkit.managers.runtime_record_manager import RuntimeRecordManager
@@ -14,43 +15,65 @@ from it_toolkit.modules.runner import ModuleRunner
 
 
 class Application:
-
-    def __init__(self):
+    def __init__(
+        self,
+        paths: ToolkitPaths | None = None,
+    ):
 
         self.root = Path(__file__).resolve().parents[3]
 
-        self.config = ConfigManager(self.root / "config/toolkit.json")
-
-        # Portable runtime services
-        staging_path = Path(
-            self.config.get(
-                "runtime.staging_path",
-                "dependencies/staged/runtimes",
-            )
+        self.paths = paths or ToolkitPaths.from_roots(
+            application_root=self.root,
         )
 
-        if not staging_path.is_absolute():
-            staging_path = self.root / staging_path
+        self.config = ConfigManager(
+            self.paths.toolkit_config,
+        )
 
-        runtime_record_manager = RuntimeRecordManager(self.root / "reports/runtime_history.jsonl")
+        self.paths.ensure_writable_directories()
+
+        # Portable runtime services
+        staging_path = self.paths.runtime_staging_root
+
+        configured_staging_path = self.config.get(
+            "runtime.staging_path",
+            None,
+        )
+
+        # Preserve the existing configuration override for standalone use.
+        if configured_staging_path and paths is None:
+            staging_path = Path(configured_staging_path)
+
+            if not staging_path.is_absolute():
+                staging_path = self.root / staging_path
+
+        runtime_record_manager = RuntimeRecordManager(
+            self.paths.runtime_history,
+        )
 
         self.runtime_executor = RuntimeExecutionManager(
             staging_root=staging_path,
             record_manager=runtime_record_manager,
         )
 
-        self.detection_manager = DetectionManager(self.config)
+        self.detection_manager = DetectionManager(
+            self.config,
+        )
 
         self.capability_manager = CapabilityManager()
 
-        self.report_manager = ReportManager(self.root / "reports")
+        self.report_manager = ReportManager(
+            self.paths.report_root,
+        )
 
         self.menu_manager = MenuManager()
 
         # Diagnostic framework
         self.module_registry = ModuleRegistry()
 
-        register_builtin_modules(self.module_registry)
+        register_builtin_modules(
+            self.module_registry,
+        )
 
         self.module_runner = ModuleRunner(
             registry=self.module_registry,
@@ -65,9 +88,7 @@ class Application:
         profile = self.detection_manager.detect()
 
         # Step 2: Evaluate capabilities
-        profile.capabilities = (
-            self.capability_manager.evaluate(profile)
-        )
+        profile.capabilities = self.capability_manager.evaluate(profile)
 
         # Step 3: Generate system report
         reporting_enabled = self.config.get(
@@ -78,23 +99,20 @@ class Application:
         report_path = None
 
         if reporting_enabled:
-
             filename = self.config.get(
                 "reporting.filename",
                 "system_profile.json",
             )
 
-            report_path = (
-                self.report_manager.save_system_profile(
-                    profile,
-                    filename,
-                )
+            report_path = self.report_manager.save_system_profile(
+                profile,
+                filename,
             )
 
         # Step 4: Create module context
         module_context = ModuleContext(
             profile=profile,
-            toolkit_root=self.root,
+            toolkit_root=self.paths.application_root,
             config=self.config.config,
             runtime_executor=self.runtime_executor,
         )
@@ -104,17 +122,9 @@ class Application:
 
         # Step 6: Launch interactive menu
         handlers = {
-            "system_profile": lambda: self.display_profile(
-                profile
-            ),
-
-            "capability_status": lambda: self.display_capabilities(
-                profile
-            ),
-
-            "report_information": lambda: self.display_report(
-                report_path
-            ),
+            "system_profile": lambda: self.display_profile(profile),
+            "capability_status": lambda: self.display_capabilities(profile),
+            "report_information": lambda: self.display_report(report_path),
         }
 
         self.menu_manager.run(
@@ -124,9 +134,7 @@ class Application:
             module_runner=self.module_runner,
             module_context=module_context,
             on_diagnostic_result=(
-                self._save_diagnostic_result
-                if reporting_enabled
-                else None
+                self._save_diagnostic_result if reporting_enabled else None
             ),
             reporting_enabled=reporting_enabled,
         )
@@ -135,9 +143,7 @@ class Application:
 
     def _save_diagnostic_result(self, result):
 
-        return self.report_manager.save_diagnostic_result(
-            result
-        )
+        return self.report_manager.save_diagnostic_result(result)
 
     @staticmethod
     def display_startup_summary(profile):
@@ -146,17 +152,11 @@ class Application:
         print("                   IT TOOLKIT")
         print("=" * 55)
 
-        print(
-            f"\nOperating System : {profile.operating_system.name}"
-        )
+        print(f"\nOperating System : {profile.operating_system.name}")
 
-        print(
-            f"Architecture     : {profile.operating_system.architecture.value}"
-        )
+        print(f"Architecture     : {profile.operating_system.architecture.value}")
 
-        print(
-            f"Toolkit Mode     : {profile.toolkit_mode.value}"
-        )
+        print(f"Toolkit Mode     : {profile.toolkit_mode.value}")
 
         print("\nInitialization complete.")
 
@@ -191,7 +191,6 @@ class Application:
             print("  No PowerShell installations detected.")
 
         for installation in profile.powershell:
-
             print(f"\n  Version      : {installation.version}")
             print(f"  Edition      : {installation.edition.value}")
             print(f"  Status       : {installation.status.value}")
@@ -211,16 +210,9 @@ class Application:
         print("=" * 55)
 
         for capability in profile.capabilities:
+            status = "AVAILABLE" if capability.available else "UNAVAILABLE"
 
-            status = (
-                "AVAILABLE"
-                if capability.available
-                else "UNAVAILABLE"
-            )
-
-            print(
-                f"\n[{status}] {capability.name.value}"
-            )
+            print(f"\n[{status}] {capability.name.value}")
 
             if capability.reason:
                 print(f"   {capability.reason}")
@@ -235,7 +227,6 @@ class Application:
         print("=" * 55)
 
         if report_path:
-
             print("\nSystem report generated:")
             print(f"   {report_path}")
 

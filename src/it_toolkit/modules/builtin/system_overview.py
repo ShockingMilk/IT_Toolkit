@@ -4,7 +4,6 @@ from it_toolkit.enums import (
     ModuleSafety,
     OperatingSystem,
 )
-
 from it_toolkit.modules.base import DiagnosticModule
 from it_toolkit.modules.context import ModuleContext
 from it_toolkit.modules.definition import ModuleDefinition
@@ -12,23 +11,17 @@ from it_toolkit.modules.results import DiagnosticResult
 
 
 class SystemOverviewModule(DiagnosticModule):
-
     _definition = ModuleDefinition(
         module_id="system.overview",
         name="System Overview",
         category="System Information",
         description="View a summary of the detected host system.",
-
         supported_operating_systems=(
             OperatingSystem.WINDOWS,
             OperatingSystem.LINUX,
             OperatingSystem.MACOS,
         ),
-
-        required_capabilities=(
-            CapabilityType.SYSTEM_INFORMATION,
-        ),
-
+        required_capabilities=(CapabilityType.SYSTEM_INFORMATION,),
         safety=ModuleSafety.READ_ONLY,
     )
 
